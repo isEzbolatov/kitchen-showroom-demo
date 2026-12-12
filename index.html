@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Кухни Котельников · Архитектурный шоурум кухонь в Балашихе</title>
+  <meta name="description" content="Монолитные кухни и встроенные шкафы на заказ в Балашихе от 14 дней. Прозрачный калькулятор сметы и выезд технолога с 300+ образцами.">
+  <meta name="theme-color" content="#131415">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Кухни Котельников">
+  <meta property="og:title" content="Кухни Котельников · Архитектурные кухни в Балашихе">
+  <meta property="og:description" content="Смета по вашим размерам за 45 секунд, 3D-проект и выезд технолога с чемоданом образцов.">
+  <meta property="og:url" content="https://isezbolatov.github.io/kitchen-showroom-demo/">
+  <meta property="og:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/assets/hero-nocturnal.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/assets/hero-nocturnal.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='3' fill='%23131415'/%3E%3Cpath d='M6 6h16v6h-9v10H6V6z' fill='none' stroke='%23C98B4B' stroke-width='2'/%3E%3Cpath d='M16 17h6v5' fill='none' stroke='%23C98B4B' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+            <path d="M5 5h18v7H12v11H5V5z" />
+            <path d="M16 17h7v6" />
+          </svg>
+        </span>
+        <span class="brand-meta">
+          <span class="brand-name" id="brand-name">Кухни Котельников</span>
+          <span class="brand-city" id="header-city">Балашиха · кухни и шкафы</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Навигация по разделу">
+        <a href="#calculator">Конфигуратор</a>
+        <a href="#projects">Проекты</a>
+        <a href="#materials">Материалы</a>
+        <a href="#stages">Этапы</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-contact" id="header-phone-link" href="tel:+79647843128">+7 (964) 784-31-28</a>
+        <a class="btn btn-outline btn-sm" id="header-tg-link" href="https://t.me/is_ezbolatov" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="btn btn-primary btn-sm" href="#calculator">Рассчитать</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-stage-section">
+      <div class="hero-stage-bg">
+        <img
+          src="assets/hero-nocturnal.jpg"
+          alt="Архитектурная кухня в тёмном матовом базальте с реечным шпоном ореха, тёплой подсветкой 2700K и островом из травертина"
+          width="1408"
+          height="792"
+          decoding="sync"
+          fetchpriority="high"
+        >
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
+
+      <div class="container hero-stage-inner">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">Монолитные кухни и шкафы <span id="hero-city-in">в Балашихе</span> под точные размеры</h1>
+          <p class="hero-lead">Проектируем, изготавливаем и собираем кухни из камня, эмали и шпона от 14 дней. Честная смета по позициям до звонка и фиксация цены в договоре.</p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#calculator" id="hero-cta-calc">Рассчитать за 45 сек</a>
+            <button type="button" class="btn btn-outline-light" id="hero-cta-sketch">Отправить готовый эскиз</button>
+          </div>
+
+          <dl class="hero-facts" id="hero-facts"></dl>
+        </div>
+
+        <div class="hero-showroom-tag">
+          <span class="showroom-tag-bar" aria-hidden="true"></span>
+          <div>
+            <strong id="hero-spec-title">Шпон дымчатого ореха и базальт</strong>
+            <span id="hero-spec-meta">Остров из травертина · тёплый свет 2700K · от 14 дн.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench-section" id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Калькулятор и подборка отделок</h2>
+            <p class="section-sub">Соберите архитектуру гарнитура, выберите фасады и сравните ориентир бюджета по позициям — телефон нужен только для отправки расчёта.</p>
+          </div>
+          <div class="entry-tabs" role="tablist" aria-label="Сценарий обращения">
+            <button type="button" class="entry-tab is-active" role="tab" aria-selected="true" data-mode="calc">Рассчитать по размерам</button>
+            <button type="button" class="entry-tab" role="tab" aria-selected="false" data-mode="sketch">Есть свой эскиз</button>
+            <button type="button" class="entry-tab" role="tab" aria-selected="false" data-mode="measure">Нужен замер на дому</button>
+          </div>
+        </div>
+
+        <div class="workbench-grid">
+          <div class="workbench-left">
+            <div id="mode-calc-panel">
+              <div class="wb-block">
+                <div class="wb-block-head">
+                  <h3>Геометрия и длина гарнитура</h3>
+                  <span class="wb-value-pill" id="meters-pill">3,0 м.п.</span>
+                </div>
+
+                <div class="layout-grid" id="layout-grid" role="radiogroup" aria-label="Выбор планировки кухни или шкафа"></div>
+
+                <div class="slider-bench">
+                  <div class="slider-bench-head">
+                    <label for="meters-range" id="meters-label">Длина стены</label>
+                    <span class="slider-mono" id="meters-readout">3,0 м.п.</span>
+                  </div>
+                  <input
+                    id="meters-range"
+                    class="atelier-range"
+                    type="range"
+                    min="2.0"
+                    max="5.0"
+                    step="0.2"
+                    value="3.0"
+                  >
+                  <div class="slider-scale" id="meters-scale">
+                    <span>2,0 м</span>
+                    <span>3,5 м</span>
+                    <span>5,0 м</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wb-block">
+                <div class="wb-block-head">
+                  <h3>Материал и оттенок фасадов</h3>
+                  <span class="wb-muted-hint" id="selected-tone-label">Оттенок: Кашемир</span>
+                </div>
+
+                <div class="tone-shelf" id="tone-shelf" role="radiogroup" aria-label="Выбор оттенка фасада"></div>
+                <div class="facade-grid" id="facade-grid" role="radiogroup" aria-label="Выбор материала фасадов"></div>
+              </div>
+
+              <div class="wb-block">
+                <div class="wb-block-head">
+                  <h3>Фурнитура, столешница и подсветка</h3>
+                  <span class="wb-muted-hint">Лишние позиции для шкафов скрываются автоматически</span>
+                </div>
+                <div class="options-stack" id="options-stack"></div>
+              </div>
+            </div>
+
+            <div id="mode-sketch-panel" hidden>
+              <div class="alt-mode-box">
+                <h3>Отправить готовый эскиз или чертёж</h3>
+                <p>Если у вас уже есть схема дизайнера, план БТИ или фото интерьера — оставьте вводные по стенам и технике, и технолог подготовит точный расчёт по цеху.</p>
+                <div class="field">
+                  <label for="sketch-notes">Размеры стен, техника или ссылка на проект</label>
+                  <textarea id="sketch-notes" rows="4" placeholder="Например: угловая кухня 3,2 × 1,8 м, встроенный холодильник, профиль Gola и тёплая подсветка"></textarea>
+                </div>
+                <div class="alt-mode-note">Файлы или PDF-план вы сможете прикрепить прямо в переписке Telegram после нажатия кнопки отправки.</div>
+              </div>
+            </div>
+
+            <div id="mode-measure-panel" hidden>
+              <div class="alt-mode-box">
+                <h3>Бесплатный выезд технолога с чемоданом образцов</h3>
+                <p>Не рискуйте с зазорами у вытяжки и розеток. Технолог привезёт 300+ реальных образцов шпона, камня и эмали, снимет лазерную геометрию и соберёт 3D-макет.</p>
+                <div class="measure-perks">
+                  <div class="measure-perk">Выезд и замер по локации <span id="measure-city-inline">Балашиха</span> — 0 ₽</div>
+                  <div class="measure-perk">Сверка оттенков при вашем вечернем и дневном освещении</div>
+                  <div class="measure-perk">Фиксация сметы и сроков в договоре без навязанных доплат</div>
+                </div>
+                <div class="slot-picker-wrap">
+                  <div class="wb-muted-hint">Выберите удобный день и окно приезда технолога:</div>
+                  <div class="days-row" id="alt-days-row"></div>
+                  <div class="slots-grid" id="alt-slots-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="spec-sheet" id="spec-sheet" aria-label="Спецификация заказа и отправка расчёта">
+            <div class="spec-sheet-head">
+              <div>
+                <h3 class="spec-title">Спецификация заказа</h3>
+                <p class="spec-sub" id="spec-mode-sub">Онлайн-ориентир до выезда</p>
+              </div>
+              <div class="spec-blueprint" id="spec-blueprint" aria-hidden="true"></div>
+            </div>
+
+            <div class="spec-swatch-bar">
+              <span class="spec-swatch-chip" id="spec-swatch-chip" aria-hidden="true"></span>
+              <span class="spec-swatch-text" id="spec-swatch-text">Прямая кухня · 3,0 м.п. · ЛДСП Egger · Кашемир</span>
+            </div>
+
+            <dl class="spec-breakdown" id="spec-breakdown"></dl>
+
+            <div class="spec-total-box">
+              <div class="spec-total-row">
+                <span>Ориентир сметы</span>
+                <strong class="spec-total-price" id="spec-total-price">81 500 – 117 500 ₽</strong>
+              </div>
+              <div class="spec-duration-row">
+                <span>Срок в цехе и монтаж</span>
+                <span class="spec-duration-val" id="spec-total-duration">14 – 21 дн.</span>
+              </div>
+              <p class="spec-disclaimer" id="spec-disclaimer">Демонстрационный ориентир сметы: точная стоимость фиксируется до рубля после лазерного замера.</p>
+            </div>
+
+            <div class="spec-submit-box" id="spec-submit-box">
+              <div class="visit-toggle-row" id="inline-visit-toggle-row">
+                <button type="button" class="visit-pill is-active" id="visit-calc-only">Смета в Telegram</button>
+                <button type="button" class="visit-pill" id="visit-with-date">Выбрать день замера</button>
+              </div>
+
+              <div class="inline-slots-drawer" id="inline-slots-drawer" hidden>
+                <div class="days-row" id="calc-days-row"></div>
+                <div class="slots-grid" id="calc-slots-grid"></div>
+              </div>
+
+              <form id="quote-form" novalidate>
+                <div class="field">
+                  <label for="client-name">Ваше имя</label>
+                  <input id="client-name" type="text" placeholder="Например, Дмитрий" autocomplete="name" required aria-describedby="client-name-err">
+                  <div class="field-err" id="client-name-err" role="alert" aria-live="polite"></div>
+                </div>
+
+                <div class="field">
+                  <label for="client-phone">Телефон для связи</label>
+                  <input id="client-phone" type="tel" inputmode="tel" placeholder="+7 (999) 123-45-67" autocomplete="tel" required aria-describedby="client-phone-err">
+                  <div class="field-err" id="client-phone-err" role="alert" aria-live="polite"></div>
+                </div>
+
+                <div class="field">
+                  <label for="client-address">Адрес, ЖК или пожелания (необязательно)</label>
+                  <input id="client-address" type="text" placeholder="Например, мкр. Заря, прямая 3 м">
+                </div>
+
+                <button type="submit" class="btn btn-dark-sheet btn-full" id="quote-submit-btn">Получить расчёт в Telegram</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Решения шоурума в сметах</h2>
+            <p class="section-sub" id="portfolio-sub">Демонстрационные конфигурации кухонь и шкафов: нажмите «Подставить в расчёт», чтобы пересчитать под свои габариты.</p>
+          </div>
+          <div class="filter-pills" id="portfolio-filters" role="tablist" aria-label="Фильтр проектов">
+            <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-cat="all">Все</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-cat="straight">Прямые</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-cat="corner">Угловые</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-cat="u_shaped">П-образные</button>
+          </div>
+        </div>
+
+        <div class="portfolio-grid" id="portfolio-grid"></div>
+      </div>
+    </section>
+
+    <section class="materials-section" id="materials">
+      <div class="container materials-grid">
+        <figure class="materials-photo">
+          <img
+            src="assets/samples-atelier.jpg"
+            alt="Образцы мебельных фасадов в дубе, шалфее и кашемире рядом с камнем, петлёй и латунным профилем"
+            width="1408"
+            height="792"
+            decoding="sync"
+          >
+        </figure>
+
+        <div class="materials-content">
+          <h2>Инженерная база, а не только внешний вид</h2>
+          <p class="materials-intro">Монолитность фасадов держится на ПУР-кромковании, точной фрезеровке под профиль Gola и петлях с ресурсом на десятилетия.</p>
+          <dl class="materials-ledger" id="materials-ledger"></dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="stages-section" id="stages">
+      <div class="container">
+        <div class="stages-top">
+          <h2>Пять этапов производства и сборки</h2>
+          <p class="section-sub">Работаем напрямую по договору с понятными сроками, без банковских кредитов и навязанных допов.</p>
+        </div>
+
+        <ol class="custody-ribbon" id="custody-ribbon"></ol>
+
+        <div class="faq-wrap">
+          <h3>Частые вопросы перед заказом</h3>
+          <div class="faq-list" id="faq-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contacts">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footer-brand-name">Кухни Котельников</strong>
+        <p id="footer-city-addr">Балашиха · мкр. Заря, ТЦ «Заря»</p>
+        <p class="footer-hours">Ежедневно с 10:00 до 20:00 · выезд технолога по согласованию</p>
+      </div>
+
+      <div class="footer-actions">
+        <a class="btn btn-outline btn-sm" id="footer-phone-link" href="tel:+79647843128">+7 (964) 784-31-28</a>
+        <a class="btn btn-primary btn-sm" id="footer-tg-link" href="https://t.me/is_ezbolatov" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+      </div>
+    </div>
+
+    <div class="container footer-demo-strip" id="footer-demo-strip" hidden>
+      <span>Демонстрационная версия (Awwwards · Каменный шоурум; ?demo=0 скрывает строку для клиента)</span>
+      <a href="index.html?brand=%D0%9A%D1%83%D1%85%D0%BD%D0%B8+%D0%9A%D0%BE%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2&city=%D0%91%D0%B0%D0%BB%D0%B0%D1%88%D0%B8%D1%85%D0%B0&address=%D0%BC%D0%BA%D1%80.+%D0%97%D0%B0%D1%80%D1%8F%2C+%D0%A2%D0%A6+%C2%AB%D0%97%D0%B0%D1%80%D1%8F%C2%BB&tg=is_ezbolatov&demo=0">Открыть чистый вид клиента</a>
+    </div>
+  </footer>
+
+  <div class="mobile-thumb-bar is-hidden" id="mobile-thumb-bar" aria-label="Быстрые действия">
+    <div class="thumb-price-col">
+      <span class="thumb-price-label" id="thumb-summary-label">Прямая · 3,0 м.п.</span>
+      <strong class="thumb-price-val" id="thumb-price-val">81 500 – 117 500 ₽</strong>
+    </div>
+    <a class="btn btn-primary btn-sm thumb-cta" href="#spec-submit-box" id="mobile-scroll-submit">К отправке</a>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
