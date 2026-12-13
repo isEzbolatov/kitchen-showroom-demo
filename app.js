@@ -4,6 +4,8 @@
   var bridge = window.AtelierBridge;
   var rawCfg = window.KITCHEN_CONFIG || {};
   var cfg = bridge.applyQueryOverrides(rawCfg);
+  var assetBaseMeta = document.querySelector('meta[name="kitchen-asset-base"]');
+  var ASSET_BASE = assetBaseMeta ? String(assetBaseMeta.getAttribute("content") || "") : "";
 
   var STORAGE_KEY = "atelier_awwwards_v2_nocturnal";
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -688,7 +690,7 @@
       var imgWrap = document.createElement("div");
       imgWrap.className = "case-photo-wrap";
       var img = document.createElement("img");
-      img.src = item.image;
+      img.src = /^(https?:|\/)/i.test(item.image) ? item.image : (ASSET_BASE + item.image);
       img.alt = item.imageAlt;
       img.decoding = "sync";
       img.width = 800;

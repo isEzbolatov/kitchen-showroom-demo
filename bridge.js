@@ -84,8 +84,19 @@
     return "в г. " + c;
   }
 
+  function readPagePreset() {
+    try {
+      var el = document.getElementById("kitchen-preset");
+      if (!el || !el.textContent) return {};
+      var parsed = JSON.parse(el.textContent);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   function applyQueryOverrides(base) {
-    var cfg = Object.assign({}, base || {});
+    var cfg = Object.assign({}, base || {}, readPagePreset());
     var params = new URLSearchParams(window.location.search || "");
 
     if (params.has("brand")) {
