@@ -208,7 +208,7 @@ window.KITCHEN_CONFIG = {
       material: "МДФ AGT Soft-Touch · дуб и кашемир",
       duration: "17–26 дней",
       priceLabel: "от 94 500 ₽",
-      image: "assets/case-straight.jpg",
+      image: "assets/case-straight.jpg?v=5",
       imageAlt: "Дневная прямая кухня с верхними фасадами под дуб и матовым тауповым низом",
       preset: {
         layoutId: "straight",
@@ -229,7 +229,7 @@ window.KITCHEN_CONFIG = {
       material: "МДФ AGT Шалфей + столешница HPL 38 мм",
       duration: "21–30 дней",
       priceLabel: "от 144 000 ₽",
-      image: "assets/case-corner.jpg",
+      image: "assets/case-corner.jpg?v=5",
       imageAlt: "Угловая матовая шалфейная кухня до потолка с берёзовым высоким шкафом-пеналом",
       preset: {
         layoutId: "corner",
@@ -250,7 +250,7 @@ window.KITCHEN_CONFIG = {
       material: "Эмаль или Шпон графит + столешница HPL 38 мм",
       duration: "26–38 дней",
       priceLabel: "от 201 500 ₽",
-      image: "assets/case-u-shape.jpg",
+      image: "assets/case-u-shape.jpg?v=5",
       imageAlt: "П-образная кухня с графитовыми фасадами, полуостровом и встроенным шкафом в коридоре",
       preset: {
         layoutId: "u_shaped",

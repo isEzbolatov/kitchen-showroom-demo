@@ -762,9 +762,10 @@
       var img = document.createElement("img");
       img.src = /^(https?:|\/)/i.test(item.image) ? item.image : (ASSET_BASE + item.image);
       img.alt = item.imageAlt;
-      img.decoding = "sync";
-      img.width = 800;
-      img.height = 600;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 1152;
+      img.height = 864;
       imgWrap.appendChild(img);
 
       if (cfg.showDemoBadge && item.badge) {
