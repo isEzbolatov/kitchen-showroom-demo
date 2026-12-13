@@ -175,6 +175,12 @@
     setText("footer-brand-name", brand);
     setText("footer-city-addr", city + (cfg.address ? " · " + cfg.address : ""));
 
+    var addrInput = document.getElementById("client-address");
+    var addrHint = cfg.address ? cfg.address.split(",")[0].trim() : city;
+    if (addrInput && addrHint) {
+      addrInput.placeholder = "Например, " + addrHint + ", прямая 3 м";
+    }
+
     if (cfg.heroSpecBadge) {
       setText("hero-spec-title", cfg.heroSpecBadge.title);
       setText("hero-spec-meta", cfg.heroSpecBadge.meta);
