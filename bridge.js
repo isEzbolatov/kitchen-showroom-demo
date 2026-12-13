@@ -33,10 +33,10 @@
       wa.ready();
       wa.expand();
       if (typeof wa.setHeaderColor === "function") {
-        wa.setHeaderColor("#131415");
+        wa.setHeaderColor("#11100F");
       }
       if (typeof wa.setBackgroundColor === "function") {
-        wa.setBackgroundColor("#131415");
+        wa.setBackgroundColor("#11100F");
       }
     } catch (_) {
       // Safe fallback outside Telegram
@@ -125,6 +125,7 @@
     if (params.get("demo") === "0" || params.get("demo") === "false") {
       cfg.showDemoBadge = false;
     }
+    cfg.showFooterStrip = params.get("demo") === "1" || params.get("demo") === "true";
 
     return cfg;
   }

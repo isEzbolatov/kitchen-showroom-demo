@@ -10,6 +10,13 @@
   var STORAGE_KEY = "atelier_awwwards_v2_nocturnal";
   var SVG_NS = "http://www.w3.org/2000/svg";
 
+  var HERO_SHORT_LABELS = {
+    straight: "Прямая",
+    corner: "Угловая",
+    u_shaped: "П-образная",
+    wardrobe: "Шкаф"
+  };
+
   var daysList = bridge.getNextDays(6);
 
   var state = {
@@ -24,6 +31,7 @@
     dayId: daysList[1] ? daysList[1].id : (daysList[0] ? daysList[0].id : ""),
     slot: cfg.measureSlots[2] || cfg.measureSlots[0] || "14:00",
     portfolioCat: "all",
+    activeMaterialIdx: 0,
     sketchNotes: ""
   };
 
@@ -51,8 +59,7 @@
       if (findTone(parsed.toneId)) state.toneId = parsed.toneId;
       if (parsed.selectedOptions && typeof parsed.selectedOptions === "object") state.selectedOptions = parsed.selectedOptions;
       if (typeof parsed.visitWanted === "boolean") state.visitWanted = parsed.visitWanted;
-      if (typeof parsed.dayId === "string" && daysList.some(function (d) { return d.id === parsed.dayId; })) state.dayId = parsed.dayId;
-      if (typeof parsed.slot === "string" && cfg.measureSlots.indexOf(parsed.slot) !== -1) state.slot = parsed.slot;
+      if (parsed.slot && (cfg.measureSlots || []).indexOf(parsed.slot) !== -1) state.slot = parsed.slot;
       if (typeof parsed.sketchNotes === "string") state.sketchNotes = parsed.sketchNotes;
     } catch (_) {
       // Safe fallback
@@ -69,12 +76,11 @@
         toneId: state.toneId,
         selectedOptions: state.selectedOptions,
         visitWanted: state.visitWanted,
-        dayId: state.dayId,
         slot: state.slot,
         sketchNotes: state.sketchNotes
       }));
     } catch (_) {
-      // Ignore quota
+      // Ignore storage errors
     }
   }
 
@@ -90,13 +96,13 @@
     return (cfg.tones || []).find(function (t) { return t.id === id; });
   }
 
-  function formatMeters(val, unit) {
-    return Number(val).toFixed(1).replace(".", ",") + " " + (unit || "м.п.");
+  function isOptionVisible(opt) {
+    return isOptionVisibleForLayout(opt, state.layoutId);
   }
 
-  function isOptionVisible(opt) {
-    if (!Array.isArray(opt.forLayouts) || opt.forLayouts.length === 0) return true;
-    return opt.forLayouts.indexOf(state.layoutId) !== -1;
+  function formatMeters(val, unit) {
+    var num = Number(val || 0).toFixed(1).replace(".", ",");
+    return num + " " + (unit || "м.п.");
   }
 
   function createSvgEl(tag, attrs) {
@@ -107,36 +113,30 @@
     return el;
   }
 
-  function buildBlueprintSvg(layoutId, widthPx, heightPx) {
+  function buildBlueprintSvg(layoutId, w, h) {
     var svg = createSvgEl("svg", {
-      viewBox: "0 0 44 36",
-      width: widthPx || 40,
-      height: heightPx || 32,
+      viewBox: "0 0 44 34",
+      width: w || 44,
+      height: h || 34,
       fill: "none",
       stroke: "currentColor",
-      "stroke-width": "1.75",
-      "stroke-linecap": "square",
-      "stroke-linejoin": "miter"
+      "stroke-width": "1.8",
+      "stroke-linecap": "square"
     });
-
     if (layoutId === "straight") {
-      svg.appendChild(createSvgEl("rect", { x: 5, y: 11, width: 34, height: 10, rx: 1 }));
-      svg.appendChild(createSvgEl("line", { x1: 16, y1: 11, x2: 16, y2: 21 }));
-      svg.appendChild(createSvgEl("line", { x1: 28, y1: 11, x2: 28, y2: 21 }));
-      svg.appendChild(createSvgEl("line", { x1: 5, y1: 27, x2: 39, y2: 27, "stroke-dasharray": "2 2" }));
+      svg.appendChild(createSvgEl("rect", { x: 5, y: 12, width: 34, height: 10 }));
+      svg.appendChild(createSvgEl("line", { x1: 16, y1: 12, x2: 16, y2: 22 }));
+      svg.appendChild(createSvgEl("line", { x1: 28, y1: 12, x2: 28, y2: 22 }));
     } else if (layoutId === "corner") {
-      svg.appendChild(createSvgEl("path", { d: "M6 7h32v10H16v13H6V7z" }));
-      svg.appendChild(createSvgEl("line", { x1: 24, y1: 7, x2: 24, y2: 17 }));
-      svg.appendChild(createSvgEl("line", { x1: 6, y1: 22, x2: 16, y2: 22 }));
+      svg.appendChild(createSvgEl("path", { d: "M7 6h30v9H16v13H7V6z" }));
+      svg.appendChild(createSvgEl("line", { x1: 25, y1: 6, x2: 25, y2: 15 }));
     } else if (layoutId === "u_shaped") {
-      svg.appendChild(createSvgEl("path", { d: "M5 7h34v22h-9V16H14v13H5V7z" }));
-      svg.appendChild(createSvgEl("line", { x1: 22, y1: 7, x2: 22, y2: 16 }));
+      svg.appendChild(createSvgEl("path", { d: "M6 7h32v20h-9V15H15v12H6V7z" }));
     } else {
-      svg.appendChild(createSvgEl("rect", { x: 7, y: 8, width: 30, height: 20, rx: 1 }));
-      svg.appendChild(createSvgEl("line", { x1: 17, y1: 8, x2: 17, y2: 28 }));
-      svg.appendChild(createSvgEl("line", { x1: 27, y1: 8, x2: 27, y2: 28 }));
-      svg.appendChild(createSvgEl("line", { x1: 14, y1: 16, x2: 14, y2: 20 }));
-      svg.appendChild(createSvgEl("line", { x1: 20, y1: 16, x2: 20, y2: 20 }));
+      svg.appendChild(createSvgEl("rect", { x: 6, y: 8, width: 32, height: 18 }));
+      svg.appendChild(createSvgEl("line", { x1: 22, y1: 8, x2: 22, y2: 26 }));
+      svg.appendChild(createSvgEl("line", { x1: 18, y1: 14, x2: 18, y2: 20 }));
+      svg.appendChild(createSvgEl("line", { x1: 26, y1: 14, x2: 26, y2: 20 }));
     }
     return svg;
   }
@@ -144,15 +144,15 @@
   function buildCheckSvg() {
     var svg = createSvgEl("svg", {
       viewBox: "0 0 16 16",
-      width: 14,
-      height: 14,
+      width: 12,
+      height: 12,
       fill: "none",
       stroke: "currentColor",
       "stroke-width": "2.2",
       "stroke-linecap": "round",
       "stroke-linejoin": "round"
     });
-    svg.appendChild(createSvgEl("path", { d: "M3.5 8.5l3 3 6-6.5" }));
+    svg.appendChild(createSvgEl("polyline", { points: "3.5 8.5 6.5 11.5 12.5 5" }));
     return svg;
   }
 
@@ -213,11 +213,12 @@
       if (footerPhone) footerPhone.hidden = true;
     }
 
+    var demoStrip = document.getElementById("footer-demo-strip");
+    if (demoStrip) demoStrip.hidden = !cfg.showFooterStrip;
+
     if (!cfg.showDemoBadge) {
-      var demoStrip = document.getElementById("footer-demo-strip");
       var disclaimer = document.getElementById("spec-disclaimer");
       var portSub = document.getElementById("portfolio-sub");
-      if (demoStrip) demoStrip.hidden = true;
       if (disclaimer) {
         disclaimer.textContent = "Ориентировочный расчёт по вашим размерам. Итоговая смета фиксируется в договоре после лазерного замера.";
       }
@@ -305,6 +306,51 @@
     var result = computeQuoteFromParams(state);
     state.meters = result.meters;
     return result;
+  }
+
+  function renderHeroBench() {
+    var tabsHost = document.getElementById("hero-layout-tabs");
+    if (tabsHost) {
+      tabsHost.textContent = "";
+      (cfg.layouts || []).forEach(function (layout) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hero-layout-btn" + (layout.id === state.layoutId ? " is-active" : "");
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", layout.id === state.layoutId ? "true" : "false");
+        btn.textContent = HERO_SHORT_LABELS[layout.id] || layout.title;
+        btn.addEventListener("click", function () {
+          bridge.haptic("light");
+          state.layoutId = layout.id;
+          state.meters = layout.defaultLen;
+          saveState();
+          renderAllWorkbench();
+        });
+        tabsHost.appendChild(btn);
+      });
+    }
+
+    var q = calculateQuote();
+    var lenStr = formatMeters(q.meters, q.layout.unitLabel);
+    setText("hero-meters-label", q.layout.lengthLabel);
+    setText("hero-meters-readout", lenStr);
+
+    var heroRange = document.getElementById("hero-meters-range");
+    if (heroRange) {
+      heroRange.min = String(q.layout.minLen);
+      heroRange.max = String(q.layout.maxLen);
+      heroRange.step = String(q.layout.stepLen);
+      heroRange.value = String(q.meters);
+    }
+
+    var heroBp = document.getElementById("hero-blueprint");
+    if (heroBp) {
+      heroBp.textContent = "";
+      heroBp.appendChild(buildBlueprintSvg(q.layout.id, 42, 32));
+    }
+
+    setText("hero-price-val", bridge.formatRangeRub(q.totalMin, q.totalMax));
+    setText("hero-dur-val", q.durMin + " – " + q.durMax + " дн.");
   }
 
   function renderLayouts() {
@@ -459,8 +505,7 @@
         bridge.haptic("light");
         state.facadeId = facade.id;
         saveState();
-        renderTonesAndFacades();
-        renderSpecSheet();
+        renderAllWorkbench();
       });
 
       grid.appendChild(btn);
@@ -507,8 +552,7 @@
         bridge.haptic("light");
         state.selectedOptions[opt.id] = !state.selectedOptions[opt.id];
         saveState();
-        renderOptions();
-        renderSpecSheet();
+        renderAllWorkbench();
       });
 
       leftCol.appendChild(btn);
@@ -683,9 +727,10 @@
       return state.portfolioCat === "all" || item.category === state.portfolioCat;
     });
 
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       var card = document.createElement("article");
-      card.className = "case-card";
+      var isFeatured = items.length === 1 || index === 0;
+      card.className = "case-card" + (isFeatured ? " is-featured" : "");
 
       var imgWrap = document.createElement("div");
       imgWrap.className = "case-photo-wrap";
@@ -803,22 +848,75 @@
     if (calcSection) calcSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function renderMaterialsAndStages() {
+  function renderMaterialsSection() {
+    var pinsHost = document.getElementById("material-pins");
     var ledger = document.getElementById("materials-ledger");
+
+    if (pinsHost) {
+      pinsHost.textContent = "";
+      (cfg.materialPins || []).forEach(function (pin) {
+        var idx = pin.proofIndex;
+        var active = idx === state.activeMaterialIdx;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "material-pin" + (active ? " is-active" : "");
+        btn.style.left = pin.x + "%";
+        btn.style.top = pin.y + "%";
+        btn.textContent = "+";
+        btn.setAttribute("aria-label", pin.short);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.addEventListener("click", function () {
+          bridge.haptic("light");
+          state.activeMaterialIdx = idx;
+          renderMaterialsSection();
+        });
+        pinsHost.appendChild(btn);
+      });
+    }
+
     if (ledger) {
       ledger.textContent = "";
-      (cfg.materialsProof || []).forEach(function (m) {
+      (cfg.materialsProof || []).forEach(function (m, idx) {
+        var active = idx === state.activeMaterialIdx;
         var row = document.createElement("div");
-        row.className = "ledger-row";
+        row.className = "ledger-row" + (active ? " is-active" : "");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("role", "button");
+        row.setAttribute("aria-pressed", active ? "true" : "false");
+
         var dt = document.createElement("dt");
-        dt.textContent = m.title;
+        var dot = document.createElement("span");
+        dot.className = "ledger-dot";
+        dot.setAttribute("aria-hidden", "true");
+        var txt = document.createElement("span");
+        txt.textContent = m.title;
+        dt.appendChild(dot);
+        dt.appendChild(txt);
+
         var dd = document.createElement("dd");
         dd.textContent = m.text;
+
         row.appendChild(dt);
         row.appendChild(dd);
+
+        row.addEventListener("click", function () {
+          state.activeMaterialIdx = idx;
+          renderMaterialsSection();
+        });
+        row.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            state.activeMaterialIdx = idx;
+            renderMaterialsSection();
+          }
+        });
         ledger.appendChild(row);
       });
     }
+  }
+
+  function renderMaterialsAndStages() {
+    renderMaterialsSection();
 
     var ribbon = document.getElementById("custody-ribbon");
     if (ribbon) {
@@ -911,14 +1009,21 @@
   }
 
   function bindEvents() {
+    var heroRange = document.getElementById("hero-meters-range");
+    if (heroRange) {
+      heroRange.addEventListener("input", function () {
+        state.meters = Number(heroRange.value);
+        saveState();
+        renderAllWorkbench();
+      });
+    }
+
     var range = document.getElementById("meters-range");
     if (range) {
       range.addEventListener("input", function () {
         state.meters = Number(range.value);
         saveState();
-        renderSlider();
-        renderTonesAndFacades();
-        renderSpecSheet();
+        renderAllWorkbench();
       });
     }
 
@@ -1068,7 +1173,7 @@
             { label: "Конфигурация", value: q.layout.title + " · " + lenStr },
             { label: "Фасад и цвет", value: q.facade.title + " · " + q.tone.name },
             { label: "Ориентир сметы", value: bridge.formatRangeRub(q.totalMin, q.totalMax) },
-            { label: "Замер", value: visitLine }
+            { label: "Выезд технолога", value: visitLine }
           ]
         });
       });
@@ -1076,7 +1181,7 @@
 
     var thumbBar = document.getElementById("mobile-thumb-bar");
     var submitTarget = document.getElementById("spec-submit-box");
-    var heroTarget = document.querySelector(".hero-stage-section");
+    var heroTarget = document.querySelector(".opening-section");
     if (thumbBar && submitTarget) {
       var submitVisible = false;
       var heroVisible = true;
@@ -1112,6 +1217,7 @@
   }
 
   function renderAllWorkbench() {
+    renderHeroBench();
     renderLayouts();
     renderSlider();
     renderTonesAndFacades();
