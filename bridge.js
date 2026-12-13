@@ -77,6 +77,113 @@
     return raw.replace(/^@+/, "").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 32);
   }
 
+  function sanitizeWhatsappDigits(raw) {
+    if (typeof raw !== "string" && typeof raw !== "number") return "";
+    var digits = String(raw).replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "8") {
+      digits = "7" + digits.slice(1);
+    } else if (digits.length === 10) {
+      digits = "7" + digits;
+    }
+    if (digits.length < 10 || digits.length > 15) return "";
+    if (/9000000000/.test(digits)) return "";
+    return digits;
+  }
+
+  function sanitizeVkUrl(raw) {
+    if (typeof raw !== "string") return "";
+    var trimmed = raw.trim();
+    if (!/^https:\/\/(vk\.com|vk\.ru)\/[a-zA-Z0-9_.-]+\/?$/.test(trimmed)) {
+      return "";
+    }
+    return trimmed;
+  }
+
+  function sanitizeLeadChannel(raw) {
+    if (typeof raw !== "string") return "";
+    var c = raw.trim().toLowerCase();
+    if (c === "whatsapp" || c === "vk" || c === "telegram") return c;
+    return "";
+  }
+
+  function buildWhatsappMessageHref(waDigits, text) {
+    var prefix = "https://wa.me/" + waDigits + "?text=";
+    var str = String(text || "");
+    var full = prefix + encodeURIComponent(str);
+    if (full.length <= 2000) return full;
+
+    var limit = str.length;
+    var candidate = str;
+    while (limit > 20) {
+      limit = Math.floor(limit * 0.85);
+      var slice = str.slice(0, limit);
+      var lastBreak = Math.max(slice.lastIndexOf("\n"), slice.lastIndexOf(" "));
+      if (lastBreak > Math.floor(limit * 0.5)) {
+        slice = slice.slice(0, lastBreak);
+      }
+      candidate = slice.trim() + "...";
+      if ((prefix + encodeURIComponent(candidate)).length <= 2000) {
+        return prefix + encodeURIComponent(candidate);
+      }
+    }
+    return "https://wa.me/" + waDigits;
+  }
+
+  function resolveLeadChannel(cfg) {
+    var c = cfg || {};
+    var requested = sanitizeLeadChannel(c.leadChannel) || "telegram";
+    var waDigits = sanitizeWhatsappDigits(c.whatsappPhone || c.phone);
+    var vkHref = sanitizeVkUrl(c.vkUrl);
+    var tg = sanitizeTgUsername(c.telegramUsername) || "is_ezbolatov";
+
+    if (requested === "whatsapp" && waDigits) {
+      var phoneLabel = sanitizeText(c.phone, "", 32) || ("+" + waDigits);
+      return {
+        id: "whatsapp",
+        shortLabel: "WhatsApp",
+        name: "WhatsApp",
+        inPrep: "в WhatsApp",
+        directHref: "https://wa.me/" + waDigits,
+        footerBtnLabel: "Написать в WhatsApp",
+        primaryBtnLabel: "Отправить в WhatsApp (" + phoneLabel + ")",
+        vkHref: vkHref,
+        buildMessageHref: function (text) {
+          return buildWhatsappMessageHref(waDigits, text);
+        }
+      };
+    }
+
+    if (requested === "vk" && vkHref) {
+      return {
+        id: "vk",
+        shortLabel: "ВКонтакте",
+        name: "ВКонтакте",
+        inPrep: "во ВКонтакте",
+        directHref: vkHref,
+        footerBtnLabel: "Написать во ВКонтакте",
+        primaryBtnLabel: "Открыть ВКонтакте",
+        vkHref: vkHref,
+        buildMessageHref: function () {
+          return vkHref;
+        }
+      };
+    }
+
+    return {
+      id: "telegram",
+      shortLabel: "Telegram",
+      name: "Telegram",
+      inPrep: "в Telegram",
+      directHref: "https://t.me/" + encodeURIComponent(tg),
+      footerBtnLabel: "Написать в Telegram",
+      primaryBtnLabel: "Отправить в Telegram (@" + tg + ")",
+      vkHref: vkHref,
+      buildMessageHref: function (text) {
+        return "https://t.me/" + encodeURIComponent(tg) + "?text=" + encodeURIComponent(String(text || ""));
+      }
+    };
+  }
+
   function inflectCityIn(city) {
     var c = sanitizeText(city, "", 60);
     if (!c) return "в вашем городе";
@@ -98,6 +205,10 @@
   function applyQueryOverrides(base) {
     var cfg = Object.assign({}, base || {}, readPagePreset());
     var params = new URLSearchParams(window.location.search || "");
+
+    cfg.leadChannel = sanitizeLeadChannel(cfg.leadChannel) || "telegram";
+    cfg.whatsappPhone = sanitizeWhatsappDigits(cfg.whatsappPhone);
+    cfg.vkUrl = sanitizeVkUrl(cfg.vkUrl);
 
     if (params.has("brand")) {
       cfg.brandName = sanitizeText(params.get("brand"), cfg.brandName, 70);
@@ -121,6 +232,18 @@
     if (params.has("tg")) {
       var tg = sanitizeTgUsername(params.get("tg"));
       if (tg) cfg.telegramUsername = tg;
+    }
+    if (params.has("channel")) {
+      var ch = sanitizeLeadChannel(params.get("channel"));
+      if (ch) cfg.leadChannel = ch;
+    }
+    if (params.has("wa")) {
+      var waDigits = sanitizeWhatsappDigits(params.get("wa"));
+      if (waDigits) cfg.whatsappPhone = waDigits;
+    }
+    if (params.has("vk")) {
+      var vkUrl = sanitizeVkUrl(params.get("vk"));
+      if (vkUrl) cfg.vkUrl = vkUrl;
     }
     if (params.get("demo") === "0" || params.get("demo") === "false") {
       cfg.showDemoBadge = false;
@@ -200,8 +323,10 @@
     haptic("medium");
 
     var opts = options || {};
-    var telegramText = String(opts.telegramText || "");
-    var username = sanitizeTgUsername(opts.telegramUsername || "") || "is_ezbolatov";
+    var ch = (opts.channel && typeof opts.channel.buildMessageHref === "function")
+      ? opts.channel
+      : resolveLeadChannel(opts);
+    var leadText = String(opts.leadText || opts.telegramText || "");
 
     var backdrop = document.createElement("div");
     backdrop.className = "atelier-modal-backdrop";
@@ -219,7 +344,7 @@
     var titleEl = document.createElement("h3");
     titleEl.id = "atelier-modal-title";
     titleEl.className = "atelier-modal-title";
-    titleEl.textContent = opts.title || "Спецификация расчёта для Telegram";
+    titleEl.textContent = opts.title || ("Спецификация расчёта для " + ch.name);
 
     var subEl = document.createElement("p");
     subEl.className = "atelier-modal-sub";
@@ -266,32 +391,51 @@
 
     var pre = document.createElement("pre");
     pre.className = "atelier-modal-pre";
-    pre.textContent = telegramText;
+    pre.textContent = leadText;
     sheet.appendChild(pre);
 
     var actions = document.createElement("div");
     actions.className = "atelier-modal-actions";
 
-    var tgUrl = "https://t.me/" + encodeURIComponent(username) + "?text=" + encodeURIComponent(telegramText);
     var primaryLink = document.createElement("a");
     primaryLink.className = "btn btn-primary";
-    primaryLink.href = tgUrl;
+    primaryLink.href = ch.buildMessageHref(leadText);
     primaryLink.target = "_blank";
     primaryLink.rel = "noopener noreferrer";
-    primaryLink.textContent = "Отправить в Telegram (@" + username + ")";
+    primaryLink.textContent = ch.primaryBtnLabel;
     primaryLink.addEventListener("click", function () {
       haptic("light");
-      var wa = getWebApp();
-      if (wa && typeof wa.sendData === "function" && wa.initDataUnsafe && wa.initDataUnsafe.query_id === undefined) {
-        try {
-          if (telegramText.length <= 3800) {
-            wa.sendData(JSON.stringify({ type: "kitchen_quote_lead", text: telegramText }));
+      if (ch.id === "telegram") {
+        var wa = getWebApp();
+        if (wa && typeof wa.sendData === "function" && wa.initDataUnsafe && wa.initDataUnsafe.query_id === undefined) {
+          try {
+            if (leadText.length <= 3800) {
+              wa.sendData(JSON.stringify({ type: "kitchen_quote_lead", text: leadText }));
+            }
+          } catch (_) {
+            // Link still opens normally
           }
-        } catch (_) {
-          // Link still opens normally
         }
+      } else if (ch.id === "vk") {
+        copyTextSafe(leadText);
       }
     });
+
+    actions.appendChild(primaryLink);
+
+    if (ch.vkHref && ch.id !== "vk") {
+      var vkLink = document.createElement("a");
+      vkLink.className = "btn btn-outline";
+      vkLink.href = ch.vkHref;
+      vkLink.target = "_blank";
+      vkLink.rel = "noopener noreferrer";
+      vkLink.textContent = "Написать во ВКонтакте";
+      vkLink.addEventListener("click", function () {
+        haptic("light");
+        copyTextSafe(leadText);
+      });
+      actions.appendChild(vkLink);
+    }
 
     var copyBtn = document.createElement("button");
     copyBtn.type = "button";
@@ -299,7 +443,7 @@
     copyBtn.textContent = "Скопировать текст";
     copyBtn.addEventListener("click", function () {
       haptic("light");
-      copyTextSafe(telegramText).then(function () {
+      copyTextSafe(leadText).then(function () {
         copyBtn.textContent = "Текст скопирован";
         setTimeout(function () {
           copyBtn.textContent = "Скопировать текст";
@@ -307,7 +451,6 @@
       });
     });
 
-    actions.appendChild(primaryLink);
     actions.appendChild(copyBtn);
     sheet.appendChild(actions);
 
@@ -332,8 +475,11 @@
     initTelegram: initTelegram,
     haptic: haptic,
     applyQueryOverrides: applyQueryOverrides,
+    resolveLeadChannel: resolveLeadChannel,
     sanitizePhoneHref: sanitizePhoneHref,
     sanitizeTgUsername: sanitizeTgUsername,
+    sanitizeWhatsappDigits: sanitizeWhatsappDigits,
+    sanitizeVkUrl: sanitizeVkUrl,
     formatRub: formatRub,
     formatRangeRub: formatRangeRub,
     getNextDays: getNextDays,

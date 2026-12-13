@@ -5,6 +5,9 @@ window.KITCHEN_CONFIG = {
   address: "мкр. Заря, ТЦ «Заря»",
   phone: "+7 (964) 784-31-28",
   telegramUsername: "is_ezbolatov",
+  leadChannel: "telegram",
+  whatsappPhone: "",
+  vkUrl: "",
   showDemoBadge: true,
 
   heroSpecBadge: {

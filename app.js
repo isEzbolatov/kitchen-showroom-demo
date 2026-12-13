@@ -4,6 +4,7 @@
   var bridge = window.AtelierBridge;
   var rawCfg = window.KITCHEN_CONFIG || {};
   var cfg = bridge.applyQueryOverrides(rawCfg);
+  var leadChannel = bridge.resolveLeadChannel(cfg);
   var assetBaseMeta = document.querySelector('meta[name="kitchen-asset-base"]');
   var ASSET_BASE = assetBaseMeta ? String(assetBaseMeta.getAttribute("content") || "") : "";
 
@@ -165,7 +166,6 @@
     var brand = cfg.brandName || "Кухни на заказ";
     var city = cfg.city || "Москва и МО";
     var cityIn = cfg.cityIn || "в вашем городе";
-    var tg = bridge.sanitizeTgUsername(cfg.telegramUsername) || "is_ezbolatov";
     var phoneHref = bridge.sanitizePhoneHref(cfg.phone);
 
     document.title = brand + " · Архитектурные кухни " + cityIn;
@@ -188,11 +188,37 @@
       setText("hero-spec-meta", cfg.heroSpecBadge.meta);
     }
 
-    var tgHref = "https://t.me/" + encodeURIComponent(tg);
+    var tgHref = leadChannel.directHref;
     var headerTg = document.getElementById("header-tg-link");
     var footerTg = document.getElementById("footer-tg-link");
-    if (headerTg) headerTg.href = tgHref;
-    if (footerTg) footerTg.href = tgHref;
+    var footerVk = document.getElementById("footer-vk-link");
+    if (headerTg) {
+      headerTg.href = tgHref;
+      headerTg.textContent = leadChannel.shortLabel;
+    }
+    if (footerTg) {
+      footerTg.href = tgHref;
+      footerTg.textContent = leadChannel.footerBtnLabel;
+    }
+    if (footerVk) {
+      if (leadChannel.vkHref && leadChannel.id !== "vk") {
+        footerVk.hidden = false;
+        footerVk.href = leadChannel.vkHref;
+        footerVk.textContent = "ВКонтакте";
+      } else {
+        footerVk.hidden = true;
+      }
+    }
+
+    setText("visit-calc-only", "Смета " + leadChannel.inPrep);
+    var sketchNoteEl = document.getElementById("sketch-channel-note");
+    if (sketchNoteEl) {
+      if (leadChannel.id === "whatsapp" && leadChannel.vkHref) {
+        sketchNoteEl.textContent = "Файлы или PDF-план вы сможете прикрепить прямо в переписке WhatsApp или ВКонтакте после нажатия кнопки отправки.";
+      } else {
+        sketchNoteEl.textContent = "Файлы или PDF-план вы сможете прикрепить прямо в переписке " + leadChannel.name + " после нажатия кнопки отправки.";
+      }
+    }
 
     var headerPhone = document.getElementById("header-phone-link");
     var footerPhone = document.getElementById("footer-phone-link");
@@ -207,7 +233,6 @@
         footerPhone.href = phoneHref;
         footerPhone.textContent = cfg.phone;
       }
-      if (headerTg) headerTg.textContent = "Telegram";
     } else {
       if (headerPhone) headerPhone.hidden = true;
       if (footerPhone) footerPhone.hidden = true;
@@ -644,11 +669,11 @@
     var submitBtn = document.getElementById("quote-submit-btn");
     if (submitBtn) {
       if (state.entryMode === "sketch") {
-        submitBtn.textContent = "Отправить заявку по эскизу в Telegram";
+        submitBtn.textContent = "Отправить заявку по эскизу " + leadChannel.inPrep;
       } else if (state.entryMode === "measure" || state.visitWanted) {
-        submitBtn.textContent = "Записаться на замер в Telegram";
+        submitBtn.textContent = "Записаться на замер " + leadChannel.inPrep;
       } else {
-        submitBtn.textContent = "Получить расчёт в Telegram";
+        submitBtn.textContent = "Получить расчёт " + leadChannel.inPrep;
       }
     }
   }
@@ -1164,9 +1189,15 @@
         lines.push("Телефон: " + phoneInput.value.trim());
         lines.push("Адрес / ЖК: " + extraAddr);
 
+        var modalSubtitle = (leadChannel.id === "whatsapp" && leadChannel.vkHref)
+          ? "Все параметры сметы собраны в одном сообщении — отправьте в WhatsApp, перейдите во ВКонтакте или скопируйте текст заявки."
+          : ("Все параметры сметы собраны в одном сообщении — откройте чат " + leadChannel.inPrep + " или скопируйте текст заявки.");
+
         bridge.openLeadModal({
-          title: "Готовая заявка для Telegram",
-          subtitle: "Все параметры сметы собраны в одном сообщении — откройте чат в Telegram или скопируйте текст заявки.",
+          title: "Готовая заявка для " + leadChannel.name,
+          subtitle: modalSubtitle,
+          channel: leadChannel,
+          leadText: lines.join("\n"),
           telegramUsername: cfg.telegramUsername,
           telegramText: lines.join("\n"),
           summaryRows: [
