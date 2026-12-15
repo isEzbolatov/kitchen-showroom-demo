@@ -280,7 +280,6 @@
       thumbImg.alt = "";
       thumbImg.width = 44;
       thumbImg.height = 44;
-      thumbImg.loading = "lazy";
       thumbImg.decoding = "async";
       btn.appendChild(thumbImg);
       btn.addEventListener("click", function () {
