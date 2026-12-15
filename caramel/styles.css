@@ -682,6 +682,7 @@ input, textarea {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--champagne-bright);
+  white-space: nowrap;
 }
 
 .fact-cell dd {
@@ -2222,6 +2223,11 @@ input, textarea {
     justify-content: space-between;
   }
 
+  .hero-metrics-bar {
+    order: 4;
+    margin: 22px -28px -28px;
+  }
+
   .calc-layout,
   .founder-grid,
   .faq-block {
@@ -2302,14 +2308,17 @@ input, textarea {
   }
 
   .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    gap: 10px;
+    gap: 8px;
   }
 
   .hero-actions .btn {
-    flex: 1 1 140px;
+    width: 100%;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 10px;
+    font-size: 0.84rem;
   }
 
   .hero-glass-dock {
@@ -2348,14 +2357,27 @@ input, textarea {
     height: 52px;
   }
 
+  .hero-metrics-bar {
+    margin: 16px -18px -18px;
+  }
+
   .facts-ribbon {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 18px 0;
+    gap: 10px 14px;
+    padding: 14px 0;
   }
 
   .fact-cell {
     justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .fact-cell dt {
+    font-size: 1.2rem;
+  }
+
+  .fact-cell dd {
+    font-size: 0.84rem;
   }
 
   .projects-section,
