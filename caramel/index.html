@@ -17,7 +17,7 @@
   <meta name="twitter:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/caramel/assets/photos/og-caramel.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E1B18'/%3E%3Cpath d='M21.5 11.5A7 7 0 1 0 21.5 20.5' fill='none' stroke='%23E28B54' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='16' r='2' fill='%23F7F3EE'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -122,26 +122,44 @@
 
           <div class="hero-visual">
             <figure class="hero-frame">
-              <img
-                id="hero-photo"
-                src="assets/photos/kitchen-ilya-1.jpg"
-                alt="Угловая кухня в пятиэтажке с фасадами AGT Кашемир, мойкой у окна и витриной в чёрной рамке с подсветкой"
-                width="1050"
-                height="1400"
-                decoding="async"
-                fetchpriority="high"
-              >
-              <button type="button" class="photo-zoom-btn" id="hero-zoom-btn" aria-label="Открыть фотографию крупно">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-              </button>
+              <div class="hero-stage-viewport">
+                <div class="hero-stage-track" id="hero-stage-track">
+                  <div class="hero-stage-slide is-active">
+                    <img
+                      src="assets/photos/kitchen-ilya-1.jpg"
+                      alt="Угловая кухня в пятиэтажке с фасадами AGT Кашемир, мойкой у окна и витриной в чёрной рамке с подсветкой"
+                      width="1050"
+                      height="1400"
+                      decoding="async"
+                      fetchpriority="high"
+                    >
+                  </div>
+                </div>
+                <button type="button" class="photo-zoom-btn" id="hero-zoom-btn" aria-label="Открыть фотографию крупно">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </button>
+                <div class="hero-photo-nav">
+                  <button type="button" class="media-arrow" id="hero-prev-btn" aria-label="Предыдущая кухня">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <div class="media-dots" id="hero-media-dots" aria-hidden="true"></div>
+                  <button type="button" class="media-arrow" id="hero-next-btn" aria-label="Следующая кухня">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
               <figcaption class="hero-caption">
-                <div class="hero-caption-text">
+                <div class="hero-caption-text" id="hero-caption-text">
                   <strong id="hero-caption-title">Кухня 8 м² для Ильи · AGT Кашемир</strong>
                   <span id="hero-caption-meta">Мойка у окна · витрина-бар с подсветкой · скрытая газовая колонка</span>
                 </div>
-                <div class="hero-slide-controls" id="hero-slide-controls" role="tablist" aria-label="Переключение фотографий реальных кухонь"></div>
+                <div class="hero-thumbs" id="hero-slide-controls" role="tablist" aria-label="Выбор фотографии реальной кухни"></div>
               </figcaption>
             </figure>
           </div>
@@ -346,7 +364,7 @@
     <section class="founder-section" id="about">
       <div class="container">
         <div class="founder-grid">
-          <figure class="founder-portrait">
+          <figure class="founder-portrait" data-reveal>
             <img
               src="assets/photos/founder-vladislav.jpg"
               alt="Владислав — основатель и руководитель студии мебели Caramel на готовом объекте"
@@ -356,7 +374,7 @@
               decoding="async"
             >
           </figure>
-          <div class="founder-copy">
+          <div class="founder-copy" data-reveal style="--reveal-delay: 80ms">
             <h2>Делаем мебель на совесть, как для себя</h2>
             <p class="founder-quote">«Меня зовут Владислав, я основатель и руководитель студии Caramel. Сам прошёл весь путь от мастера в крупной мебельной компании до своего дела и хорошо знаю, как в салонах завышают цены, срывают сроки и не признают ошибки при монтаже.»</p>
             <p class="founder-text">Поэтому в Caramel мы работаем по-другому: честно рассказываем плюсы и минусы всех материалов, не накручиваем салонные наценки и подбираем комплектацию под реальный бюджет. С нами возвращаются за мебелью для всей квартиры: от кухни и шкафов до постирочной и санузла.</p>
@@ -468,7 +486,7 @@
     </button>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
