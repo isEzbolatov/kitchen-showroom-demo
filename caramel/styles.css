@@ -441,6 +441,7 @@ input, textarea {
   bottom: 72px;
   width: 63%;
   overflow: hidden;
+  overflow: clip;
   background: var(--bg-obsidian);
   touch-action: pan-y;
 }
@@ -830,6 +831,7 @@ input, textarea {
   position: relative;
   background: var(--bg-obsidian);
   overflow: hidden;
+  overflow: clip;
   touch-action: pan-y;
 }
 
