@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Caramel · Кухни, шкафы и мебель на заказ в Подольске</title>
   <meta name="description" content="Студия мебели Caramel: дизайнерские кухни, шкафы, гардеробные и постирочные на заказ от 14 дней в Подольске и Подмосковье. Реальные фото проектов, живой расчёт и бесплатный замер.">
-  <meta name="theme-color" content="#0A0A0B">
+  <meta name="theme-color" id="meta-theme-color" content="#0A0A0B">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("caramel-theme");
+        if (t === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", "#F4F0EA");
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="canonical" href="https://isezbolatov.github.io/kitchen-showroom-demo/caramel/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Студия мебели Caramel">
@@ -17,7 +29,7 @@
   <meta name="twitter:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/caramel/assets/photos/og-caramel.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0B'/%3E%3Cpolygon points='16,4 26,10 26,22 16,28 6,22 6,10' fill='none' stroke='%23C8A882' stroke-width='1.8'/%3E%3Cpath d='M20 12.2a5.2 5.2 0 1 0 0 7.6' fill='none' stroke='%23F5F5F7' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,7 +76,7 @@
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
             <polygon points="14,2.5 24,8.2 24,19.8 14,25.5 4,19.8 4,8.2" stroke="currentColor" stroke-width="1.35" />
-            <path d="M17.8 10.6a4.7 4.7 0 1 0 0 6.8" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" />
+            <path class="brand-c-arc" d="M17.8 10.6a4.7 4.7 0 1 0 0 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
           </svg>
         </span>
         <span class="brand-title">Caramel</span>
@@ -79,6 +91,15 @@
 
       <div class="header-actions">
         <a class="header-phone" href="tel:+79999695759">+7 (999) 969-57-59</a>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить на светлую тему" aria-pressed="false" title="Светлая / тёмная тема">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
         <a class="btn btn-glass btn-sm" href="https://vk.me/caramelmebel" target="_blank" rel="noopener noreferrer">Написать в ВК</a>
       </div>
     </div>
@@ -471,6 +492,6 @@
   </div>
 
   <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

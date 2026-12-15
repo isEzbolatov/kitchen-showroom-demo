@@ -1210,6 +1210,37 @@
     }
   }
 
+  function initThemeToggle() {
+    var btn = document.getElementById("theme-toggle-btn");
+    var metaTheme = document.getElementById("meta-theme-color");
+    var root = document.documentElement;
+
+    function applyTheme(theme) {
+      var isLight = theme === "light";
+      if (isLight) root.setAttribute("data-theme", "light");
+      else root.removeAttribute("data-theme");
+      if (metaTheme) metaTheme.setAttribute("content", isLight ? "#F4F0EA" : "#0A0A0B");
+      if (btn) {
+        btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+        btn.setAttribute("aria-label", isLight ? "Переключить на тёмную тему" : "Переключить на светлую тему");
+      }
+      try {
+        localStorage.setItem("caramel-theme", isLight ? "light" : "dark");
+      } catch (_) {}
+    }
+
+    var current = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    applyTheme(current);
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next);
+      });
+    }
+  }
+
+  initThemeToggle();
   renderHeroSlides();
   renderProjects(false);
   renderCalculatorControls();
