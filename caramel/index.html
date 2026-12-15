@@ -17,7 +17,7 @@
   <meta name="twitter:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/caramel/assets/photos/og-caramel.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E1B18'/%3E%3Cpath d='M21.5 11.5A7 7 0 1 0 21.5 20.5' fill='none' stroke='%23E28B54' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='16' r='2' fill='%23F7F3EE'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -156,8 +156,8 @@
               </div>
               <figcaption class="hero-caption">
                 <div class="hero-caption-text" id="hero-caption-text">
-                  <strong id="hero-caption-title">Кухня 8 м² для Ильи · AGT Кашемир</strong>
-                  <span id="hero-caption-meta">Мойка у окна · витрина-бар с подсветкой · скрытая газовая колонка</span>
+                  <strong id="hero-caption-title">Угловая кухня 8 м² · AGT Кашемир</strong>
+                  <span id="hero-caption-meta">Мойка у окна · витрина с подсветкой · скрытая колонка</span>
                 </div>
                 <div class="hero-thumbs" id="hero-slide-controls" role="tablist" aria-label="Выбор фотографии реальной кухни"></div>
               </figcaption>
@@ -316,9 +316,10 @@
             </div>
 
             <form class="sheet-form" id="quote-form" novalidate>
-              <div class="city-picker">
-                <span class="dark-label">Ваш город</span>
-                <div class="city-chips" id="city-chips" role="radiogroup" aria-label="Выбор города"></div>
+              <div class="dark-field">
+                <label for="client-city">Город или район (необязательно)</label>
+                <input id="client-city" type="text" placeholder="Например, Подольск, Москва или ЖК" autocomplete="address-level2">
+                <div class="city-chips" id="city-chips" aria-label="Быстрый выбор города"></div>
               </div>
 
               <div class="dark-field">
@@ -486,7 +487,7 @@
     </button>
   </div>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@
     toneId: "cashmere",
     facadeId: "kronospan",
     selectedOptions: {},
-    city: DATA.studio.cities[0],
+    city: "",
     measureSlot: DATA.measureSlots[0],
     lightboxItems: [],
     lightboxIdx: 0,
@@ -471,35 +471,21 @@
       h3.className = "project-title";
       h3.textContent = proj.title;
 
-      var clientP = document.createElement("p");
-      clientP.className = "project-client";
-      clientP.textContent = proj.clientLine;
-
-      var sumP = document.createElement("p");
-      sumP.className = "project-summary";
-      sumP.textContent = proj.summary;
-
-      var specUl = document.createElement("ul");
-      specUl.className = "project-specs";
-      proj.specs.forEach(function (sp) {
-        var li = document.createElement("li");
-        li.textContent = sp;
-        specUl.appendChild(li);
-      });
+      var metaLine = document.createElement("p");
+      metaLine.className = "project-summary";
+      metaLine.textContent = proj.metaLine;
 
       var applyBtn = document.createElement("button");
       applyBtn.type = "button";
       applyBtn.className = "btn btn-outline btn-sm project-apply-btn";
-      applyBtn.textContent = "Взять параметры в расчёт";
+      applyBtn.textContent = "Рассчитать такую же";
       applyBtn.addEventListener("click", function () {
         applyProjectPreset(proj.preset);
       });
 
       body.appendChild(metaRow);
       body.appendChild(h3);
-      body.appendChild(clientP);
-      body.appendChild(sumP);
-      body.appendChild(specUl);
+      body.appendChild(metaLine);
       body.appendChild(applyBtn);
 
       card.appendChild(media);
@@ -799,17 +785,18 @@
   /* Cities & Slots */
   function renderCities() {
     var host = document.getElementById("city-chips");
+    var cityInput = document.getElementById("client-city");
     if (!host) return;
     host.textContent = "";
-    DATA.studio.cities.forEach(function (city) {
+    var quickCities = ["Подольск", "Москва", "Видное", "Чехов", "Домодедово"];
+    quickCities.forEach(function (city) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "city-chip" + (city === state.city ? " is-active" : "");
-      btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", city === state.city ? "true" : "false");
       btn.textContent = city;
       btn.addEventListener("click", function () {
         state.city = city;
+        if (cityInput) cityInput.value = city;
         renderCities();
       });
       host.appendChild(btn);
@@ -942,12 +929,14 @@
   /* Lead Form & Modal */
   function buildLeadSummary(name, phone) {
     var q = computeQuote();
+    var cityInput = document.getElementById("client-city");
+    var cityVal = cityInput ? cityInput.value.trim() : state.city;
     var lines = [
       "Заявка с сайта Caramel",
       "Имя: " + name,
-      "Телефон: " + phone,
-      "Город: " + state.city
+      "Телефон: " + phone
     ];
+    if (cityVal) lines.push("Город / район: " + cityVal);
     if (state.mode === "sketch") {
       var notesEl = document.getElementById("sketch-notes");
       var notes = notesEl ? notesEl.value.trim() : "";
@@ -1120,6 +1109,14 @@
     var calcRange = document.getElementById("calc-meters-range");
     if (heroRange) heroRange.addEventListener("input", function () { onSliderInput(heroRange.value); });
     if (calcRange) calcRange.addEventListener("input", function () { onSliderInput(calcRange.value); });
+
+    var cityInput = document.getElementById("client-city");
+    if (cityInput) {
+      cityInput.addEventListener("input", function () {
+        state.city = cityInput.value.trim();
+        renderCities();
+      });
+    }
 
     var form = document.getElementById("quote-form");
     if (form) {
