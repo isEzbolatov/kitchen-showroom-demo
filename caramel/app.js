@@ -164,10 +164,17 @@
     };
   }
 
-  /* Smooth Price Roll */
+  function updateSliderFill(rangeEl) {
+    if (!rangeEl) return;
+    var min = parseFloat(rangeEl.min) || 0;
+    var max = parseFloat(rangeEl.max) || 100;
+    var val = parseFloat(rangeEl.value) || min;
+    var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    rangeEl.style.setProperty("--fill-pct", pct.toFixed(2) + "%");
+  }
+
   function animatePriceLabels(targetMin, targetMax) {
     var targets = [
-      document.getElementById("hero-price-val"),
       document.getElementById("sheet-total-price"),
       document.getElementById("mobile-bar-price")
     ];
@@ -213,14 +220,14 @@
     state.priceRafId = requestAnimationFrame(tick);
   }
 
-  /* Hero Sliding Showcase */
+  /* Hero Full-Bleed Architectural Showcase */
   function renderHeroSlides() {
     var track = document.getElementById("hero-stage-track");
     if (track) {
       track.textContent = "";
       DATA.heroSlides.forEach(function (slide, idx) {
         var wrap = document.createElement("div");
-        wrap.className = "hero-stage-slide" + (idx === state.heroSlideIdx ? " is-active" : "");
+        wrap.className = "hero-backdrop-slide" + (idx === state.heroSlideIdx ? " is-active" : "");
         var img = document.createElement("img");
         img.src = slide.src;
         img.alt = slide.alt;
@@ -228,11 +235,10 @@
         img.height = slide.height;
         img.decoding = "async";
         if (idx === 0) img.setAttribute("fetchpriority", "high");
-        else img.loading = "lazy";
         wrap.appendChild(img);
         track.appendChild(wrap);
       });
-      var viewport = track.parentElement;
+      var viewport = document.getElementById("hero-stage-viewport");
       if (viewport) {
         attachSwipe(
           viewport,
@@ -278,8 +284,8 @@
       var thumbImg = document.createElement("img");
       thumbImg.src = slide.src;
       thumbImg.alt = "";
-      thumbImg.width = 44;
-      thumbImg.height = 44;
+      thumbImg.width = 50;
+      thumbImg.height = 50;
       thumbImg.decoding = "async";
       btn.appendChild(thumbImg);
       btn.addEventListener("click", function () {
@@ -302,7 +308,7 @@
     var track = document.getElementById("hero-stage-track");
     if (track) {
       track.style.transform = "translate3d(-" + (state.heroSlideIdx * 100) + "%, 0, 0)";
-      var slides = track.querySelectorAll(".hero-stage-slide");
+      var slides = track.querySelectorAll(".hero-backdrop-slide");
       slides.forEach(function (s, i) {
         s.classList.toggle("is-active", i === state.heroSlideIdx);
       });
@@ -310,18 +316,15 @@
 
     var capWrap = document.getElementById("hero-caption-text");
     var title = document.getElementById("hero-caption-title");
-    var meta = document.getElementById("hero-caption-meta");
     if (animateCaption && capWrap && !prefersReduced) {
       if (captionTimer) clearTimeout(captionTimer);
       capWrap.classList.add("is-switching");
       captionTimer = setTimeout(function () {
         if (title && slide) title.textContent = slide.title;
-        if (meta && slide) meta.textContent = slide.meta;
         capWrap.classList.remove("is-switching");
       }, 150);
-    } else {
-      if (title && slide) title.textContent = slide.title;
-      if (meta && slide) meta.textContent = slide.meta;
+    } else if (title && slide) {
+      title.textContent = slide.title;
     }
 
     var btns = document.querySelectorAll("#hero-slide-controls .hero-thumb-btn");
@@ -337,7 +340,7 @@
     });
   }
 
-  /* Projects Gallery with Sliding Track */
+  /* Projects Gallery */
   function renderProjects(animateEnter) {
     var grid = document.getElementById("projects-grid");
     if (!grid) return;
@@ -416,8 +419,7 @@
           slideEls.forEach(function (sl, si) {
             sl.classList.toggle("is-active", si === wrapped);
           });
-          var allDots = dots.querySelectorAll(".media-dot");
-          allDots.forEach(function (d, di) {
+          dots.querySelectorAll(".media-dot").forEach(function (d, di) {
             d.classList.toggle("is-active", di === wrapped);
           });
         }
@@ -477,7 +479,7 @@
 
       var applyBtn = document.createElement("button");
       applyBtn.type = "button";
-      applyBtn.className = "btn btn-outline btn-sm project-apply-btn";
+      applyBtn.className = "btn btn-glass btn-sm project-apply-btn";
       applyBtn.textContent = "Рассчитать такую же";
       applyBtn.addEventListener("click", function () {
         applyProjectPreset(proj.preset);
@@ -506,7 +508,6 @@
       state.selectedOptions[id] = true;
     });
     syncModeTabs(true);
-    renderHeroTabs();
     renderCalculatorControls();
     updateAllOutputs();
 
@@ -521,30 +522,11 @@
     }
   }
 
-  /* Calculator Controls */
-  function renderHeroTabs() {
-    var host = document.getElementById("hero-layout-tabs");
-    if (!host) return;
-    host.textContent = "";
-    DATA.layouts.forEach(function (l) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hero-tab-btn" + (l.id === state.layoutId ? " is-active" : "");
-      btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", l.id === state.layoutId ? "true" : "false");
-      btn.textContent = l.shortTitle;
-      btn.addEventListener("click", function () {
-        selectLayout(l.id);
-      });
-      host.appendChild(btn);
-    });
-  }
-
+  /* Apple Pro Configurator Controls */
   function selectLayout(id) {
     state.layoutId = id;
     var layout = getLayout();
     state.meters = layout.defaultLen;
-    renderHeroTabs();
     renderCalculatorControls();
     updateAllOutputs();
   }
@@ -573,15 +555,14 @@
     }
 
     var layout = getLayout();
-    var heroRange = document.getElementById("hero-meters-range");
     var calcRange = document.getElementById("calc-meters-range");
-    [heroRange, calcRange].forEach(function (el) {
-      if (!el) return;
-      el.min = String(layout.minLen);
-      el.max = String(layout.maxLen);
-      el.step = String(layout.stepLen);
-      el.value = String(state.meters);
-    });
+    if (calcRange) {
+      calcRange.min = String(layout.minLen);
+      calcRange.max = String(layout.maxLen);
+      calcRange.step = String(layout.stepLen);
+      calcRange.value = String(state.meters);
+      updateSliderFill(calcRange);
+    }
 
     var ticks = document.getElementById("calc-meters-ticks");
     if (ticks) {
@@ -600,15 +581,21 @@
       DATA.tones.forEach(function (t) {
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tone-chip" + (t.id === state.toneId ? " is-active" : "");
+        btn.className = "tone-orbit-btn" + (t.id === state.toneId ? " is-active" : "");
         btn.setAttribute("role", "radio");
         btn.setAttribute("aria-checked", t.id === state.toneId ? "true" : "false");
-        var sw = document.createElement("span");
-        sw.className = "tone-swatch";
-        sw.style.background = t.hex;
+
+        var circle = document.createElement("span");
+        circle.className = "tone-circle";
+        var disc = document.createElement("span");
+        disc.className = "tone-disc";
+        disc.style.background = t.hex;
+        circle.appendChild(disc);
+
         var label = document.createElement("span");
         label.textContent = t.name;
-        btn.appendChild(sw);
+
+        btn.appendChild(circle);
         btn.appendChild(label);
         btn.addEventListener("click", function () {
           state.toneId = t.id;
@@ -661,19 +648,7 @@
         if (opt.kitchenOnly && !layout.isKitchen) return;
         var checked = Boolean(state.selectedOptions[opt.id]);
         var label = document.createElement("label");
-        label.className = "option-row" + (checked ? " is-checked" : "");
-
-        var left = document.createElement("span");
-        left.className = "option-left";
-        var input = document.createElement("input");
-        input.type = "checkbox";
-        input.checked = checked;
-        input.addEventListener("change", function () {
-          if (input.checked) state.selectedOptions[opt.id] = true;
-          else delete state.selectedOptions[opt.id];
-          label.classList.toggle("is-checked", input.checked);
-          updateAllOutputs();
-        });
+        label.className = "option-row";
 
         var copy = document.createElement("span");
         copy.className = "option-copy";
@@ -684,15 +659,36 @@
         copy.appendChild(st);
         copy.appendChild(sp);
 
-        left.appendChild(input);
-        left.appendChild(copy);
+        var right = document.createElement("span");
+        right.className = "option-right";
 
         var pr = document.createElement("span");
         pr.className = "option-price";
         pr.textContent = "+ " + formatNum(opt.addMin) + " – " + formatNum(opt.addMax) + " ₽";
 
-        label.appendChild(left);
-        label.appendChild(pr);
+        var sw = document.createElement("span");
+        sw.className = "titanium-switch";
+        var input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = checked;
+        input.addEventListener("change", function () {
+          if (input.checked) state.selectedOptions[opt.id] = true;
+          else delete state.selectedOptions[opt.id];
+          updateAllOutputs();
+        });
+        var track = document.createElement("span");
+        track.className = "switch-track";
+        var knob = document.createElement("span");
+        knob.className = "switch-knob";
+        sw.appendChild(input);
+        sw.appendChild(track);
+        sw.appendChild(knob);
+
+        right.appendChild(pr);
+        right.appendChild(sw);
+
+        label.appendChild(copy);
+        label.appendChild(right);
         optList.appendChild(label);
       });
     }
@@ -707,14 +703,10 @@
       if (el) el.textContent = val;
     };
 
-    setText("hero-meters-label", q.layout.lengthLabel);
-    setText("hero-meters-readout", metersText);
-    setText("hero-days-val", q.daysLabel);
-
     setText("calc-meters-label", q.layout.lengthLabel);
     setText("calc-meters-readout", metersText);
     setText("calc-meters-badge", metersText);
-    setText("selected-tone-name", "Оттенок: " + q.tone.name);
+    setText("selected-tone-name", q.tone.name);
 
     var swatch = document.getElementById("sheet-swatch");
     if (swatch) swatch.style.background = q.tone.hex;
@@ -758,8 +750,7 @@
   }
 
   function syncModeTabs(animatePanel) {
-    var tabs = document.querySelectorAll(".mode-tab");
-    tabs.forEach(function (t) {
+    document.querySelectorAll(".mode-tab").forEach(function (t) {
       var active = t.getAttribute("data-mode") === state.mode;
       t.classList.toggle("is-active", active);
       t.setAttribute("aria-selected", active ? "true" : "false");
@@ -782,7 +773,7 @@
     });
   }
 
-  /* Cities & Slots */
+  /* Universal City Input + Optional Quick Chips */
   function renderCities() {
     var host = document.getElementById("city-chips");
     var cityInput = document.getElementById("client-city");
@@ -907,7 +898,6 @@
     }
   }
 
-  /* Scroll Reveal Observer */
   function initScrollReveals() {
     var nodes = document.querySelectorAll("[data-reveal]");
     if (!nodes.length) return;
@@ -1023,7 +1013,7 @@
     if (focusTarget) focusTarget.focus();
   }
 
-  /* Lightbox with Directional Glide */
+  /* Lightbox */
   var lbTimer = null;
   function openLightbox(items, startIdx) {
     var lb = document.getElementById("lightbox");
@@ -1096,19 +1086,14 @@
       });
     });
 
-    function onSliderInput(val) {
-      state.meters = parseFloat(val);
-      var hr = document.getElementById("hero-meters-range");
-      var cr = document.getElementById("calc-meters-range");
-      if (hr) hr.value = String(state.meters);
-      if (cr) cr.value = String(state.meters);
-      updateAllOutputs();
-    }
-
-    var heroRange = document.getElementById("hero-meters-range");
     var calcRange = document.getElementById("calc-meters-range");
-    if (heroRange) heroRange.addEventListener("input", function () { onSliderInput(heroRange.value); });
-    if (calcRange) calcRange.addEventListener("input", function () { onSliderInput(calcRange.value); });
+    if (calcRange) {
+      calcRange.addEventListener("input", function () {
+        state.meters = parseFloat(calcRange.value);
+        updateSliderFill(calcRange);
+        updateAllOutputs();
+      });
+    }
 
     var cityInput = document.getElementById("client-city");
     if (cityInput) {
@@ -1207,7 +1192,6 @@
       }
     });
 
-    /* Mobile sticky bar visibility */
     var stickyBar = document.getElementById("mobile-sticky-bar");
     var specSheet = document.getElementById("spec-sheet");
     if (stickyBar && "IntersectionObserver" in window && specSheet) {
@@ -1218,7 +1202,7 @@
       }, { threshold: 0.12 });
       io.observe(specSheet);
       function updateSticky() {
-        var show = window.scrollY > 420 && !sheetInView;
+        var show = window.scrollY > 460 && !sheetInView;
         stickyBar.classList.toggle("is-hidden", !show);
       }
       window.addEventListener("scroll", updateSticky, { passive: true });
@@ -1228,7 +1212,6 @@
 
   renderHeroSlides();
   renderProjects(false);
-  renderHeroTabs();
   renderCalculatorControls();
   renderCities();
   renderSlots();
