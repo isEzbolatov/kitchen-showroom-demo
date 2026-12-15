@@ -282,11 +282,11 @@
       btn.setAttribute("aria-selected", idx === state.heroSlideIdx ? "true" : "false");
       btn.setAttribute("aria-label", "Показать фото: " + slide.title);
       var thumbImg = document.createElement("img");
-      thumbImg.src = slide.src;
+      thumbImg.src = slide.thumb || slide.src;
       thumbImg.alt = "";
       thumbImg.width = 50;
       thumbImg.height = 50;
-      thumbImg.decoding = "async";
+      thumbImg.decoding = "sync";
       btn.appendChild(thumbImg);
       btn.addEventListener("click", function () {
         setHeroSlide(idx);

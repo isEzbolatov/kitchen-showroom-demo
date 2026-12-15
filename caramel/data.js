@@ -17,6 +17,7 @@ window.CARAMEL_DATA = {
     {
       id: "ilya",
       src: "assets/photos/kitchen-ilya-1.jpg",
+      thumb: "assets/photos/thumb-ilya.jpg",
       width: 1050,
       height: 1400,
       alt: "Угловая кухня в пятиэтажке с фасадами AGT Кашемир, мойкой у окна и витриной в чёрной рамке с подсветкой",
@@ -26,6 +27,7 @@ window.CARAMEL_DATA = {
     {
       id: "alex",
       src: "assets/photos/kitchen-alex-1.jpg",
+      thumb: "assets/photos/thumb-alex.jpg",
       width: 1050,
       height: 1400,
       alt: "П-образная кухня с барной стойкой из МДФ Kronospan Белый дуб, мраморным фартуком Slotex и чёрным профилем Gola",
@@ -35,6 +37,7 @@ window.CARAMEL_DATA = {
     {
       id: "studio",
       src: "assets/photos/kitchen-studio-1.jpg",
+      thumb: "assets/photos/thumb-studio.jpg",
       width: 1050,
       height: 1413,
       alt: "Светло-кашемировая угловая кухня под потолок с чёрной вытяжкой и встроенной техникой",

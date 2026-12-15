@@ -319,7 +319,7 @@ input, textarea {
   top: 0;
   right: 0;
   bottom: 72px;
-  width: 72%;
+  width: 63%;
   overflow: hidden;
   background: var(--bg-obsidian);
   touch-action: pan-y;
@@ -344,7 +344,7 @@ input, textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center 44%;
   transform: scale(1.04);
   transition: transform 760ms var(--ease-out);
 }
@@ -358,8 +358,8 @@ input, textarea {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #0A0A0B 0%, rgba(10, 10, 11, 0.86) 18%, rgba(10, 10, 11, 0.25) 44%, rgba(10, 10, 11, 0.08) 100%),
-    linear-gradient(180deg, rgba(10, 10, 11, 0.48) 0%, rgba(10, 10, 11, 0.04) 24%, rgba(10, 10, 11, 0.12) 76%, #0A0A0B 100%);
+    linear-gradient(90deg, #0A0A0B 0%, rgba(10, 10, 11, 0.72) 7%, rgba(10, 10, 11, 0.14) 22%, rgba(10, 10, 11, 0) 38%),
+    linear-gradient(180deg, rgba(10, 10, 11, 0.44) 0%, rgba(10, 10, 11, 0.02) 22%, rgba(10, 10, 11, 0.08) 76%, #0A0A0B 100%);
 }
 
 .hero-foreground {
@@ -2045,22 +2045,59 @@ input, textarea {
   }
 
   .hero-backdrop {
-    bottom: 92px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 54svh;
+    width: 100%;
+  }
+
+  .hero-backdrop-slide img {
+    object-position: center 40%;
+  }
+
+  .hero-vignette {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 11, 0.46) 0%, rgba(10, 10, 11, 0.04) 26%, rgba(10, 10, 11, 0.35) 66%, #0A0A0B 100%);
   }
 
   .hero-foreground {
-    padding-top: 86px;
+    padding-top: 41svh;
     padding-bottom: 20px;
-    gap: 20px;
+    gap: 18px;
   }
 
   .hero-copy {
-    margin-top: auto;
+    margin-top: 0;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+  }
+
+  .hero-title {
+    font-size: 2.05rem;
+  }
+
+  .hero-title-accent {
+    font-size: 1.2rem;
+    margin-top: 6px;
   }
 
   .hero-lead {
-    margin: 12px 0 20px;
-    font-size: 0.92rem;
+    margin: 10px 0 18px;
+    font-size: 0.9rem;
+    color: var(--ink-platinum);
+    opacity: 0.84;
+  }
+
+  .sheet-total-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .sheet-total-price {
+    font-size: 1.48rem;
+    white-space: nowrap;
   }
 
   .hero-actions {
