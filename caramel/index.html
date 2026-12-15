@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Caramel · Кухни, шкафы и мебель на заказ в Подольске</title>
   <meta name="description" content="Студия мебели Caramel: дизайнерские кухни, шкафы, гардеробные и постирочные на заказ от 14 дней в Подольске и Подмосковье. Реальные фото проектов, живой расчёт и бесплатный замер.">
-  <meta name="theme-color" id="meta-theme-color" content="#0A0A0B">
+  <meta name="theme-color" id="meta-theme-color" content="#F4F0EA">
   <script>
     (function () {
       try {
-        var t = localStorage.getItem("caramel-theme");
-        if (t === "light") {
-          document.documentElement.setAttribute("data-theme", "light");
+        var t = localStorage.getItem("caramel-theme-v2");
+        if (t === "dark") {
+          document.documentElement.removeAttribute("data-theme");
           var m = document.getElementById("meta-theme-color");
-          if (m) m.setAttribute("content", "#F4F0EA");
+          if (m) m.setAttribute("content", "#0A0A0B");
         }
       } catch (_) {}
     })();
@@ -91,7 +91,7 @@
 
       <div class="header-actions">
         <a class="header-phone" href="tel:+79999695759">+7 (999) 969-57-59</a>
-        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить на светлую тему" aria-pressed="false" title="Светлая / тёмная тема">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить на тёмную тему" aria-pressed="true" title="Светлая / тёмная тема">
           <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" />
@@ -492,6 +492,6 @@
   </div>
 
   <script src="data.js?v=6"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

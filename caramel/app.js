@@ -1215,7 +1215,7 @@
     var metaTheme = document.getElementById("meta-theme-color");
     var root = document.documentElement;
 
-    function applyTheme(theme) {
+    function applyTheme(theme, persist) {
       var isLight = theme === "light";
       if (isLight) root.setAttribute("data-theme", "light");
       else root.removeAttribute("data-theme");
@@ -1224,18 +1224,20 @@
         btn.setAttribute("aria-pressed", isLight ? "true" : "false");
         btn.setAttribute("aria-label", isLight ? "Переключить на тёмную тему" : "Переключить на светлую тему");
       }
-      try {
-        localStorage.setItem("caramel-theme", isLight ? "light" : "dark");
-      } catch (_) {}
+      if (persist) {
+        try {
+          localStorage.setItem("caramel-theme-v2", isLight ? "light" : "dark");
+        } catch (_) {}
+      }
     }
 
     var current = root.getAttribute("data-theme") === "light" ? "light" : "dark";
-    applyTheme(current);
+    applyTheme(current, false);
 
     if (btn) {
       btn.addEventListener("click", function () {
         var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        applyTheme(next);
+        applyTheme(next, true);
       });
     }
   }
