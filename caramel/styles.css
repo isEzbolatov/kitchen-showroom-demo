@@ -235,7 +235,7 @@ input, textarea {
   backdrop-filter: blur(26px) saturate(145%);
   -webkit-backdrop-filter: blur(26px) saturate(145%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), 0 12px 32px -16px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--glass-highlight), var(--shadow-dock);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -867,10 +867,11 @@ input, textarea {
   border-radius: var(--radius-pill);
   background: rgba(16, 15, 14, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--ink-platinum);
+  color: #F5F5F7;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   pointer-events: none;
 }
 
@@ -891,12 +892,13 @@ input, textarea {
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(16, 15, 14, 0.66);
-  color: var(--ink-platinum);
+  color: #F5F5F7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(14px);
-  transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
 .media-arrow:hover {
@@ -916,6 +918,21 @@ input, textarea {
   background: rgba(16, 15, 14, 0.66);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme="light"] .project-slide-counter,
+[data-theme="light"] .media-arrow,
+[data-theme="light"] .media-dots {
+  background: rgba(252, 250, 247, 0.86);
+  border-color: rgba(20, 19, 18, 0.14);
+  color: #141312;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 18px rgba(20, 19, 18, 0.14);
+}
+
+[data-theme="light"] .media-arrow:hover {
+  background: #FFFFFF;
+  border-color: rgba(20, 19, 18, 0.24);
 }
 
 .media-dot {
@@ -926,6 +943,10 @@ input, textarea {
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.36);
   transition: width 260ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+
+[data-theme="light"] .project-media .media-dot {
+  background: rgba(20, 19, 18, 0.24);
 }
 
 .dock-dots .media-dot {
@@ -942,7 +963,7 @@ input, textarea {
 }
 
 [data-theme="light"] .project-media .media-dot.is-active {
-  background: #E4CAA6;
+  background: var(--champagne);
 }
 
 @keyframes cardEnter {
@@ -1404,7 +1425,7 @@ input, textarea {
   padding: 0 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-subtle);
   color: var(--ink-silver);
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -1988,11 +2009,17 @@ input, textarea {
   height: 42px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-control);
   color: var(--ink-platinum);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+.icon-close-btn:hover {
+  background: var(--surface-control-hover);
+  border-color: var(--glass-border-strong);
 }
 
 .modal-desc {
@@ -2075,7 +2102,7 @@ input, textarea {
 }
 
 .lightbox-stage figcaption {
-  color: var(--ink-silver);
+  color: rgba(245, 245, 247, 0.82);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -2086,12 +2113,19 @@ input, textarea {
   width: 46px;
   height: 46px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(24, 23, 21, 0.82);
-  color: var(--ink-platinum);
+  color: #F5F5F7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: rgba(42, 40, 37, 0.94);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .lightbox-close {
