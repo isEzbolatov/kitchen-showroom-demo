@@ -207,7 +207,7 @@ function initCraft() {
         container: host,
         initialTheme: currentTheme,
         initialTone: currentTone,
-        durationMs: cfg.durationMs || 3100,
+        durationMs: cfg.durationMs || 3400,
         onPhaseChange: (id) => renderPhaseCopy(id),
         onProgress: (t, isBurst) => updateTabProgress(t, isBurst),
         onError: () => {

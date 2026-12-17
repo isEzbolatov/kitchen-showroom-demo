@@ -6,9 +6,9 @@ import {
   evaluateAssembly,
   getPhaseFocus,
   stepDamp
-} from "./craft-timeline.js?v=4";
-import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=4";
-import { buildKitchenAssembly } from "./craft-kitchen.js?v=4";
+} from "./craft-timeline.js?v=5";
+import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=5";
+import { buildKitchenAssembly } from "./craft-kitchen.js?v=5";
 
 export function createCraftScene(opts) {
   const { container, initialTheme, initialTone, durationMs = DEFAULT_DURATION_MS, onPhaseChange, onProgress, onError } = opts;
@@ -28,6 +28,7 @@ export function createCraftScene(opts) {
   renderer.toneMappingExposure = isDark ? 1.08 : 0.88;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2));
   renderer.domElement.className = "craft-canvas";
   container.textContent = "";
@@ -67,9 +68,12 @@ export function createCraftScene(opts) {
   rim.position.set(-4.5, 3.8, -3.5);
   scene.add(hemi, key, rim);
 
+  const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy
+    ? renderer.capabilities.getMaxAnisotropy() : 1;
+
   let materials, kitchen;
   try {
-    materials = createKitchenMaterials(THREE, initialTone && initialTone.hex, initialTone && initialTone.finish, isDark);
+    materials = createKitchenMaterials(THREE, initialTone && initialTone.hex, initialTone && initialTone.finish, isDark, maxAniso);
     kitchen = buildKitchenAssembly(THREE, materials);
   } catch (err) {
     if (materials) materials.dispose();
@@ -96,9 +100,11 @@ export function createCraftScene(opts) {
   let lastPhase = "";
   let rafId = 0;
   let lastTs = 0;
+  let warmupFrames = 0;
+  let blendBurstCam = false;
   let disposed = false;
 
-  const updateSize = () => {
+  const updateSize = (triggerSchedule = true) => {
     const rect = container.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
@@ -106,11 +112,11 @@ export function createCraftScene(opts) {
     aspectScale = camera.aspect < 1.05 ? Math.min(1.55, 1.15 / Math.max(0.65, camera.aspect)) : camera.aspect < 1.25 ? 1.12 : 1;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    schedule();
+    if (triggerSchedule) schedule();
   };
 
-  const applyFrame = (notify = true) => {
-    const ev = evaluateAssembly(curT);
+  const applyFrame = (notify = true, preEv = null) => {
+    const ev = preEv || evaluateAssembly(curT);
     kitchen.applyState(ev);
     if (notify && ev.activePhaseId !== lastPhase) {
       lastPhase = ev.activePhaseId;
@@ -118,7 +124,6 @@ export function createCraftScene(opts) {
     }
     if (notify && onProgress) onProgress(curT, mode === "burst");
 
-    // Apply subtle user yaw/pitch around current lookAt target
     const ox = (camPos[0] - camTarget[0]) * aspectScale;
     const oy = (camPos[1] - camTarget[1]) * aspectScale;
     const oz = (camPos[2] - camTarget[2]) * aspectScale;
@@ -137,27 +142,48 @@ export function createCraftScene(opts) {
   const tick = (ts) => {
     rafId = 0;
     if (disposed || !visible) return;
-    const dt = Math.min(0.1, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    let dt = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
     lastTs = ts;
+    if (warmupFrames > 0) {
+      dt = Math.min(Math.max(0.001, dt), 1 / 60);
+      warmupFrames--;
+    } else {
+      dt = Math.min(0.05, Math.max(0.001, dt));
+    }
 
-    if (mode === "burst" && !paused) {
+    const prevT = curT;
+    const wasBurst = mode === "burst" && !paused;
+    let burstEv = null;
+    if (wasBurst) {
       curT = clamp01(curT + (dt * 1000) / Math.max(400, durationMs));
-      const ev = evaluateAssembly(curT);
-      desiredPos = ev.camera.pos;
-      desiredTarget = ev.camera.target;
-      if (curT >= 1) mode = "idle";
+      burstEv = evaluateAssembly(curT);
+      desiredPos = burstEv.camera.pos;
+      desiredTarget = burstEv.camera.target;
+      // Direct single-curve camera during burst (zero double-damping lag; optional blend when resuming mid-flight)
+      if (!blendBurstCam) {
+        camPos[0] = desiredPos[0]; camPos[1] = desiredPos[1]; camPos[2] = desiredPos[2];
+        camTarget[0] = desiredTarget[0]; camTarget[1] = desiredTarget[1]; camTarget[2] = desiredTarget[2];
+      }
+      if (curT >= 1) { mode = "idle"; blendBurstCam = false; }
     } else if (mode === "phase" && !paused) {
       curT = stepDamp(curT, targetT, 11.5, dt);
       if (Math.abs(curT - targetT) < 0.001) { curT = targetT; mode = "idle"; }
     }
 
-    for (let i = 0; i < 3; i++) {
-      camPos[i] = stepDamp(camPos[i], desiredPos[i], 7.8, dt);
-      camTarget[i] = stepDamp(camTarget[i], desiredTarget[i], 7.8, dt);
+    if (!wasBurst || blendBurstCam) {
+      const lam = blendBurstCam ? 10.5 : 7.8;
+      for (let i = 0; i < 3; i++) {
+        camPos[i] = stepDamp(camPos[i], desiredPos[i], lam, dt);
+        camTarget[i] = stepDamp(camTarget[i], desiredTarget[i], lam, dt);
+      }
+      if (blendBurstCam && camPos.every((v, i) => Math.abs(v - desiredPos[i]) < 0.005)) {
+        blendBurstCam = false;
+      }
     }
     curYaw = stepDamp(curYaw, dragYaw, 8, dt);
     curPitch = stepDamp(curPitch, dragPitch, 8, dt);
-    applyFrame();
+    if (curT !== prevT) renderer.shadowMap.needsUpdate = true;
+    applyFrame(true, burstEv);
 
     const settled =
       (mode === "idle" || paused) &&
@@ -176,6 +202,7 @@ export function createCraftScene(opts) {
   const schedule = () => {
     if (!rafId && !disposed && visible) {
       lastTs = 0;
+      warmupFrames = 2;
       rafId = requestAnimationFrame(tick);
     }
   };
@@ -191,7 +218,7 @@ export function createCraftScene(opts) {
   const onMove = (e) => {
     if (dragging) {
       dragYaw = Math.max(-0.56, Math.min(0.56, dragYaw - (e.clientX - lastX) * 0.0055));
-      dragPitch = Math.max(-0.14, Math.min(0.14, dragPitch + (e.clientY - lastY) * 0.003));
+      dragPitch = Math.max(-0.22, Math.min(0.14, dragPitch + (e.clientY - lastY) * 0.003));
       lastX = e.clientX; lastY = e.clientY;
       schedule();
     } else if (e.pointerType === "mouse") {
@@ -212,17 +239,41 @@ export function createCraftScene(opts) {
   const onLeave = () => { parYaw = 0; parPitch = 0; schedule(); };
   const onContextLost = (e) => { e.preventDefault(); if (onError) onError(new Error("webglcontextlost")); };
 
+  // Pre-compile all shaders & warm up GPU pipelines before revealing canvas / starting burst
+  updateSize(false);
+  camera.lookAt(lookAt);
+  const prevVis = [];
+  kitchen.root.traverse((o) => {
+    if (o.isObject3D && !o.visible) { prevVis.push(o); o.visible = true; }
+  });
+  kitchen.setWarmLights(true);
+  materials.shadowGap.opacity = 1;
+  materials.doorGap.opacity = 1;
+  materials.ao.opacity = 1;
+  materials.aoFront.opacity = 1;
+  renderer.shadowMap.needsUpdate = true;
+  try {
+    renderer.compile(scene, camera);
+    renderer.render(scene, camera);
+  } catch (err) {
+    kitchen.dispose(); materials.dispose(); key.dispose();
+    if (envRT) envRT.dispose(); renderer.dispose();
+    if (onError) onError(err);
+    return null;
+  }
+  for (const o of prevVis) o.visible = false;
+  kitchen.setWarmLights(false);
+  renderer.shadowMap.needsUpdate = true;
+  applyFrame(false);
+
   el.addEventListener("pointerdown", onDown);
   el.addEventListener("pointermove", onMove);
   el.addEventListener("pointerup", onUp);
   el.addEventListener("pointercancel", onUp);
   el.addEventListener("pointerleave", onLeave);
   el.addEventListener("webglcontextlost", onContextLost);
-  const ro = new ResizeObserver(updateSize);
+  const ro = new ResizeObserver(() => updateSize(true));
   ro.observe(container);
-
-  updateSize();
-  applyFrame(false);
 
   return {
     playBurst(fromStart = true) {
@@ -232,7 +283,9 @@ export function createCraftScene(opts) {
       if (fromStart) { curT = 0; lastPhase = ""; }
       const ev = evaluateAssembly(curT);
       desiredPos = ev.camera.pos; desiredTarget = ev.camera.target;
-      if (fromStart) { camPos = [...ev.camera.pos]; camTarget = [...ev.camera.target]; }
+      if (fromStart) { camPos = [...ev.camera.pos]; camTarget = [...ev.camera.target]; blendBurstCam = false; }
+      else { blendBurstCam = true; }
+      renderer.shadowMap.needsUpdate = true;
       schedule();
     },
     focusPhase(phaseId, instant = false) {
@@ -242,6 +295,7 @@ export function createCraftScene(opts) {
       targetT = f.t;
       desiredPos = [...f.camera.pos];
       desiredTarget = [...f.camera.target];
+      renderer.shadowMap.needsUpdate = true;
       if (instant) {
         curT = targetT; camPos = [...desiredPos]; camTarget = [...desiredTarget];
         mode = "idle"; applyFrame(false);
@@ -256,6 +310,7 @@ export function createCraftScene(opts) {
       dragYaw = 0; dragPitch = 0;
       camPos = [...HERO_CAMERA_END.pos]; camTarget = [...HERO_CAMERA_END.target];
       desiredPos = [...camPos]; desiredTarget = [...camTarget];
+      renderer.shadowMap.needsUpdate = true;
       applyFrame(false);
     },
     setTheme(theme) {
@@ -280,6 +335,7 @@ export function createCraftScene(opts) {
       envRT = nextEnv;
       materials.setTheme(isDark);
       kitchen.setThemeShadow(isDark);
+      renderer.shadowMap.needsUpdate = true;
       applyFrame();
     },
     setTone(tone) {
@@ -291,7 +347,7 @@ export function createCraftScene(opts) {
       if (disposed) return;
       visible = Boolean(v);
       if (visible) schedule();
-      else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; lastTs = 0; }
     },
     dispose() {
       disposed = true;

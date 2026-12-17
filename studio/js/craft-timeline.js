@@ -1,5 +1,5 @@
 export const PHASE_IDS = ["corpus", "hardware", "fronts", "softclose"];
-export const DEFAULT_DURATION_MS = 3100;
+export const DEFAULT_DURATION_MS = 3400;
 
 export function clamp01(v) {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
@@ -10,22 +10,21 @@ export function lerp(a, b, t) {
 }
 
 export function stepDamp(current, target, lambda, dt) {
-  return lerp(current, target, 1 - Math.exp(-lambda * Math.max(0, Math.min(dt, 0.1))));
+  return lerp(current, target, 1 - Math.exp(-lambda * Math.max(0, Math.min(dt, 0.05))));
 }
 
-function easeOutCubic(t) {
+// Monotonic heavy-damper quintic out (zero bounce)
+export function easeOutQuint(t) {
   const x = clamp01(t);
-  return 1 - Math.pow(1 - x, 3);
+  return 1 - Math.pow(1 - x, 5);
 }
 
-function easeOutSoftBack(t) {
+function easeInOutSine(t) {
   const x = clamp01(t);
-  const c1 = 0.55;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  return 0.5 - 0.5 * Math.cos(Math.PI * x);
 }
 
-function smoothstep(edge0, edge1, x) {
+export function smoothstep(edge0, edge1, x) {
   const t = clamp01((x - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
 }
@@ -38,34 +37,36 @@ export function lerpVec3(a, b, t) {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
 
+// Slightly lowered eye-level architectural framing
 export const HERO_CAMERA_START = {
-  pos: [4.45, 3.18, 4.96],
-  target: [0.02, 1.12, -0.14]
+  pos: [4.25, 2.18, 5.05],
+  target: [0.02, 1.08, -0.14]
 };
 
 export const HERO_CAMERA_END = {
-  pos: [3.88, 2.78, 4.38],
-  target: [0.02, 1.10, -0.14]
+  pos: [3.72, 1.98, 4.44],
+  target: [0.02, 1.06, -0.14]
 };
 
 const PHASE_FOCUSES = {
   corpus: {
+    // Clean left-to-right installer wave of carcasses & legs; hardware still at 0
     t: 0.14,
-    camera: { pos: [4.38, 3.12, 4.86], target: [0.0, 1.12, -0.16] }
+    camera: { pos: [4.28, 2.34, 5.02], target: [0.02, 1.08, -0.16] }
   },
   hardware: {
-    // Straight-on close-up into 3-stage rails, screw plates, shelf pins & cup hinges (fronts still at 0)
-    t: 0.35,
+    // Straight-on close-up into 3-stage rails, screw plates, shelf pins & cup hinges (fronts === 0)
+    t: 0.36,
     camera: { pos: [-0.08, 0.94, 1.66], target: [-0.17, 0.49, -0.56] }
   },
   fronts: {
-    // Medium showcase showing open top drawer with cutlery organizer, open door, oven & reeded vitrine
+    // Medium showcase capturing vitrine dishware, concealed hood, oven, sink & open top drawer
     t: 0.69,
-    camera: { pos: [2.25, 1.86, 2.68], target: [-0.08, 0.96, -0.34] }
+    camera: { pos: [2.36, 1.72, 2.86], target: [0.06, 1.12, -0.38] }
   },
   softclose: {
-    // High-angle close-up into both open top drawer (cutlery tray) & open hinged door (shelves + hinges)
-    t: 0.735,
+    // High-angle close-up into open top drawer (cutlery tray) & open hinged door (shelves + hinges)
+    t: 0.72,
     camera: { pos: [-0.46, 1.54, 1.44], target: [-0.20, 0.58, -0.34] }
   }
 };
@@ -84,34 +85,48 @@ export function getActivePhaseId(t) {
 
 export function evaluateAssembly(rawT) {
   const t = clamp01(rawT);
-  const corpus = easeOutCubic(span(t, 0.0, 0.34));
-  const hardware = easeOutCubic(span(t, 0.18, 0.50));
+  const corpusLinear = span(t, 0.0, 0.36);
+  const hardwareLinear = span(t, 0.18, 0.52);
   const frontsLinear = span(t, 0.38, 0.72);
-  const fronts = frontsLinear === 0 ? 0 : easeOutSoftBack(frontsLinear);
-  const softclose = easeOutCubic(span(t, 0.70, 1.0));
+  const softcloseLinear = span(t, 0.70, 1.0);
+
+  const corpus = easeOutQuint(corpusLinear);
+  const hardware = easeOutQuint(hardwareLinear);
+  const fronts = easeOutQuint(frontsLinear);
+  const softclose = easeOutQuint(softcloseLinear);
 
   const drawerOpen = (1 - softclose) * 0.36;
   const doorAngle = (1 - softclose) * 1.55;
   const ledGlow = smoothstep(0.56, 0.92, t);
+  const shadowGapFade = smoothstep(0.56, 0.80, frontsLinear);
   const aoFade = smoothstep(0.50, 0.82, t);
   const aoFrontFade = smoothstep(0.88, 0.99, t);
 
-  const camT = easeOutCubic(t);
+  // Single continuous architectural camera glide with subtle horizontal arc
+  const camT = easeInOutSine(t);
+  const arc = Math.sin(Math.PI * camT);
+  const pos = lerpVec3(HERO_CAMERA_START.pos, HERO_CAMERA_END.pos, camT);
+  pos[0] += arc * 0.12;
+  pos[1] += arc * 0.04;
+
   return {
     t,
     corpus,
+    corpusLinear,
     hardware,
+    hardwareLinear,
     fronts,
     frontsLinear,
     softclose,
     drawerOpen,
     doorAngle,
     ledGlow,
+    shadowGapFade,
     aoFade,
     aoFrontFade,
     activePhaseId: getActivePhaseId(t),
     camera: {
-      pos: lerpVec3(HERO_CAMERA_START.pos, HERO_CAMERA_END.pos, camT),
+      pos,
       target: lerpVec3(HERO_CAMERA_START.target, HERO_CAMERA_END.target, camT)
     }
   };
