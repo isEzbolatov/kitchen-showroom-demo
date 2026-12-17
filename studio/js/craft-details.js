@@ -20,28 +20,28 @@ function addLathed(THREE, parent, pts, mat, regGeo, x, y, z, segs = 20) {
 export function buildOvenAndMicro(THREE, materials, helpers) {
   const { addBox, addRound, regGeo } = helpers;
   const g = new THREE.Group();
-  // Recessed dark metallic trim + flat glass face (clean 1:1 UV orientation for clock & racks)
-  addBox(g, 0.04, 0.59, 0.595, materials.darkMetal, -0.88, 0.94, 0.02);
-  addRound(g, 0.02, 0.56, 0.575, materials.darkMetal, -0.858, 0.94, 0.02);
+  // Flush-mounted dark metallic trim + flat glass face (front glass at x = -0.858, clear of open drawer at -0.837)
+  addBox(g, 0.03, 0.59, 0.595, materials.darkMetal, -0.886, 0.94, 0.02);
+  addRound(g, 0.018, 0.56, 0.575, materials.darkMetal, -0.868, 0.94, 0.02);
   const ovenGlass = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(0.565, 0.55)), materials.ovenFace);
-  ovenGlass.rotation.y = Math.PI / 2; ovenGlass.position.set(-0.8475, 0.94, 0.02); g.add(ovenGlass);
+  ovenGlass.rotation.y = Math.PI / 2; ovenGlass.position.set(-0.858, 0.94, 0.02); g.add(ovenGlass);
   [-0.14, 0.14].forEach((kz) => {
     const bezel = new THREE.Mesh(regGeo(new THREE.RingGeometry(0.017, 0.021, 18)), materials.bronze);
-    bezel.rotation.y = Math.PI / 2; bezel.position.set(-0.846, 1.158, 0.02 + kz); g.add(bezel);
-    const knob = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.018, 18)), materials.darkMetal);
-    knob.rotation.z = Math.PI / 2; knob.position.set(-0.839, 1.158, 0.02 + kz); g.add(knob);
+    bezel.rotation.y = Math.PI / 2; bezel.position.set(-0.8565, 1.158, 0.02 + kz); g.add(bezel);
+    const knob = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.016, 18)), materials.darkMetal);
+    knob.rotation.z = Math.PI / 2; knob.position.set(-0.850, 1.158, 0.02 + kz); g.add(knob);
   });
   const bar = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.008, 0.008, 0.44, 12)), materials.metal);
-  bar.rotation.x = Math.PI / 2; bar.position.set(-0.818, 1.095, 0.02); g.add(bar);
+  bar.rotation.x = Math.PI / 2; bar.position.set(-0.832, 1.095, 0.02); g.add(bar);
   [-0.19, 0.19].forEach((sz) => {
-    const st = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.006, 0.007, 0.032, 10)), materials.darkMetal);
-    st.rotation.z = Math.PI / 2; st.position.set(-0.834, 1.095, 0.02 + sz); g.add(st);
+    const st = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.006, 0.007, 0.028, 10)), materials.darkMetal);
+    st.rotation.z = Math.PI / 2; st.position.set(-0.846, 1.095, 0.02 + sz); g.add(st);
   });
-  addBox(g, 0.04, 0.39, 0.595, materials.darkMetal, -0.88, 1.445, 0.02);
-  addRound(g, 0.02, 0.36, 0.575, materials.darkMetal, -0.858, 1.445, 0.02);
+  addBox(g, 0.03, 0.39, 0.595, materials.darkMetal, -0.886, 1.445, 0.02);
+  addRound(g, 0.018, 0.36, 0.575, materials.darkMetal, -0.868, 1.445, 0.02);
   const microGlass = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(0.565, 0.35)), materials.microFace);
-  microGlass.rotation.y = Math.PI / 2; microGlass.position.set(-0.8475, 1.445, 0.02); g.add(microGlass);
-  addBox(g, 0.012, 0.012, 0.40, materials.metal, -0.844, 1.30, 0.02);
+  microGlass.rotation.y = Math.PI / 2; microGlass.position.set(-0.858, 1.445, 0.02); g.add(microGlass);
+  addBox(g, 0.012, 0.012, 0.40, materials.metal, -0.854, 1.30, 0.02);
   return g;
 }
 
@@ -84,10 +84,10 @@ export function buildCountertopAndSink(THREE, materials, helpers) {
   const lever = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.0045, 0.006, 0.068, 10)), materials.darkMetal);
   lever.rotation.z = -Math.PI / 3; lever.position.set(0.875, 0.965, -0.885); g.add(lever);
 
-  // Induction cooktop + under-countertop AO band (fades in after drawer & door cushion shut)
-  addBox(g, 0.59, 0.006, 0.45, materials.darkMetal, -0.49, 0.903, -0.66);
+  // Induction cooktop centered over 0.74m drawer base (dCx = -0.47) + under-countertop AO band
+  addBox(g, 0.59, 0.006, 0.45, materials.darkMetal, -0.47, 0.903, -0.66);
   const cTop = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(0.57, 0.43)), materials.cookFace);
-  cTop.rotation.x = -Math.PI / 2; cTop.position.set(-0.49, 0.907, -0.66); g.add(cTop);
+  cTop.rotation.x = -Math.PI / 2; cTop.position.set(-0.47, 0.907, -0.66); g.add(cTop);
   addAoStrip(g, 2.44, 0.055, 0.34, 0.832, -0.354, [0, 0, 0], materials.aoFront);
   return g;
 }
@@ -109,19 +109,20 @@ export function buildBacksplash(THREE, materials, helpers) {
   back.add(outG);
 
   const left = new THREE.Group();
-  addBox(left, 0.018, 0.58, 0.681, materials.countertop, -1.47, 1.19, -0.6205);
+  // Butt-joined cleanly against ovenCladding at z = -0.290 (z: -0.961..-0.290)
+  addBox(left, 0.018, 0.58, 0.671, materials.countertop, -1.47, 1.19, -0.6255);
   // Euler XYZ [0, PI/2, PI] -> normal [+1, 0, 0], top UV pointing down toward countertop
   addAoStrip(left, 0.68, 0.09, -1.458, 0.945, -0.63, [0, Math.PI / 2, Math.PI]);
   return { back, left };
 }
 
-// Recessed concealed range hood under upper cabinet strictly above induction (-0.49, 1.479, -0.76)
+// Recessed concealed range hood under upper cabinet strictly above induction (-0.47, 1.479, -0.76)
 export function buildConcealedHood(THREE, materials, helpers) {
   const { addBox, regGeo } = helpers;
   const g = new THREE.Group();
-  addBox(g, 0.54, 0.008, 0.25, materials.darkMetal, -0.49, 1.479, -0.76, false);
-  addBox(g, 0.48, 0.002, 0.20, materials.darkRecess, -0.49, 1.4742, -0.77, false);
-  [-0.608, -0.372].forEach((fx) => {
+  addBox(g, 0.54, 0.008, 0.25, materials.darkMetal, -0.47, 1.479, -0.76, false);
+  addBox(g, 0.48, 0.002, 0.20, materials.darkRecess, -0.47, 1.4742, -0.77, false);
+  [-0.588, -0.352].forEach((fx) => {
     const flt = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(0.228, 0.188)), materials.hoodFilter);
     flt.rotation.x = Math.PI / 2;
     flt.position.set(fx, 1.4720, -0.772);
@@ -129,7 +130,7 @@ export function buildConcealedHood(THREE, materials, helpers) {
   });
   const spotGeo = regGeo(new THREE.CylinderGeometry(0.011, 0.011, 0.002, 14));
   const ringGeo = regGeo(new THREE.RingGeometry(0.011, 0.015, 14));
-  [-0.68, -0.30].forEach((lx) => {
+  [-0.66, -0.28].forEach((lx) => {
     const sp = new THREE.Mesh(spotGeo, materials.led);
     sp.position.set(lx, 1.4738, -0.655); g.add(sp);
     const rg = new THREE.Mesh(ringGeo, materials.darkMetal);

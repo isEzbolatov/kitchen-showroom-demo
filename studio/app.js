@@ -592,7 +592,11 @@
         circle.className = "tone-circle";
         var disc = document.createElement("span");
         disc.className = "tone-disc";
-        disc.style.background = t.hex;
+        var topHex = /^#[0-9a-fA-F]{6}$/.test(t.hex || "") ? t.hex : "#C8BCAF";
+        var lowHex = /^#[0-9a-fA-F]{6}$/.test(t.lowerHex || "") ? t.lowerHex : null;
+        disc.style.background = lowHex && lowHex.toLowerCase() !== topHex.toLowerCase()
+          ? "linear-gradient(135deg, " + topHex + " 50%, " + lowHex + " 50%)"
+          : topHex;
         circle.appendChild(disc);
 
         var label = document.createElement("span");

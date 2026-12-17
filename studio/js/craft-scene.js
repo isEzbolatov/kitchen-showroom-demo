@@ -6,9 +6,9 @@ import {
   evaluateAssembly,
   getPhaseFocus,
   stepDamp
-} from "./craft-timeline.js?v=5.1";
-import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=5.1";
-import { buildKitchenAssembly } from "./craft-kitchen.js?v=5.1";
+} from "./craft-timeline.js?v=6";
+import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=6";
+import { buildKitchenAssembly } from "./craft-kitchen.js?v=6";
 
 export function createCraftScene(opts) {
   const { container, initialTheme, initialTone, durationMs = DEFAULT_DURATION_MS, onPhaseChange, onProgress, onError } = opts;
@@ -73,7 +73,7 @@ export function createCraftScene(opts) {
 
   let materials, kitchen;
   try {
-    materials = createKitchenMaterials(THREE, initialTone && initialTone.hex, initialTone && initialTone.finish, isDark, maxAniso);
+    materials = createKitchenMaterials(THREE, initialTone, isDark, maxAniso);
     kitchen = buildKitchenAssembly(THREE, materials);
   } catch (err) {
     if (materials) materials.dispose();
@@ -340,7 +340,7 @@ export function createCraftScene(opts) {
     },
     setTone(tone) {
       if (disposed || !tone) return;
-      updateFacadeTone(materials, tone.hex, tone.finish, tone.id);
+      updateFacadeTone(materials, tone);
       applyFrame(false);
     },
     setVisible(v) {

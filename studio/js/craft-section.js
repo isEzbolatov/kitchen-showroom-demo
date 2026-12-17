@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 function initCraft() {
   const data = window.SHOWROOM_DATA;
@@ -32,7 +33,7 @@ function initCraft() {
   if (hintText && cfg.dragHint) hintText.textContent = cfg.dragHint;
 
   let currentTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-  let currentTone = tones[0] || { id: "cashmere", name: "Кашемир", hex: "#D6CEC2", finish: "matte" };
+  let currentTone = tones[0] || { id: "cashmere", name: "Кашемир · орех", hex: "#C8BCAF", finish: "matte", lowerHex: "#64422C", lowerFinish: "wood" };
   let activePhaseId = phases[0] ? phases[0].id : "corpus";
   let scene = null;
   let sceneLoading = false;
@@ -99,7 +100,11 @@ function initCraft() {
       btn.setAttribute("aria-label", t.name || t.id);
       btn.title = t.name || "";
       const sw = document.createElement("span");
-      sw.style.background = t.hex;
+      const top = HEX_RE.test(t.hex || "") ? t.hex : "#C8BCAF";
+      const low = HEX_RE.test(t.lowerHex || "") ? t.lowerHex : null;
+      sw.style.background = low && low.toLowerCase() !== top.toLowerCase()
+        ? `linear-gradient(135deg, ${top} 50%, ${low} 50%)`
+        : top;
       btn.appendChild(sw);
       btn.addEventListener("click", () => {
         currentTone = t;

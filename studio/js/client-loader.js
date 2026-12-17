@@ -91,7 +91,10 @@
       return deepMerge(pr, { photos: photos });
     });
     d.tones = d.tones.map(function (t) {
-      return deepMerge(t, { hex: HEX_RE.test(t.hex || "") ? t.hex : "#D6CEC2" });
+      return deepMerge(t, {
+        hex: HEX_RE.test(t.hex || "") ? t.hex : "#C8BCAF",
+        lowerHex: HEX_RE.test(t.lowerHex || "") ? t.lowerHex : null
+      });
     });
 
     if (d.theme) {

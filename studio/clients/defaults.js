@@ -95,8 +95,8 @@ window.SHOWROOM_DEFAULTS = {
         id: "softclose",
         label: "Доводчики",
         title: "Тихо до последнего миллиметра",
-        text: "Доводчик мягко подхватывает ящик и дверку перед закрытием — без хлопка и резкого удара. Завершает сцену тёплая рабочая подсветка 2700K.",
-        note: "Мягкое закрывание и подсветка 2700K",
+        text: "Доводчик мягко подхватывает ящик и дверку перед закрытием — без хлопка и резкого удара. Завершает сцену мягкая тёплая рабочая подсветка.",
+        note: "Мягкое закрывание и тёплая подсветка",
         videoTime: 2.6
       }
     ]
@@ -111,7 +111,7 @@ window.SHOWROOM_DEFAULTS = {
       height: 1200,
       alt: "Угловая кухня в матовом кашемире с тёплой подсветкой рабочей зоны",
       title: "Угловая кухня · матовый кашемир",
-      meta: "Тёплый дуб · профиль Gola · подсветка 2700K"
+      meta: "Тёплый дуб · профиль Gola · тёплая подсветка"
     },
     {
       id: "placeholder-kitchen-2",
@@ -217,11 +217,14 @@ window.SHOWROOM_DEFAULTS = {
   ],
 
   tones: [
-    { id: "cashmere", name: "Кашемир", hex: "#D6CEC2", finish: "matte" },
-    { id: "white_oak", name: "Белый дуб", hex: "#DDD6CC", finish: "wood" },
-    { id: "warm_wood", name: "Тёплый дуб", hex: "#B9926A", finish: "wood" },
-    { id: "graphite", name: "Тёплый графит", hex: "#454341", finish: "matte" },
-    { id: "silk_white", name: "Белый шёлк", hex: "#F2EFE9", finish: "matte" }
+    { id: "cashmere", name: "Кашемир · орех", hex: "#C8BCAF", finish: "matte", lowerHex: "#64422C", lowerFinish: "wood" },
+    { id: "sage", name: "Шалфей · дуб", hex: "#7D8C7B", finish: "matte", lowerHex: "#9C7A58", lowerFinish: "wood" },
+    { id: "mocha", name: "Тёплый мокко", hex: "#7B685B", finish: "matte", lowerHex: "#4E3A2D", lowerFinish: "wood" },
+    { id: "white_oak", name: "Белый дуб · камень", hex: "#D6CEC2", finish: "wood", lowerHex: "#8C8378", lowerFinish: "matte" },
+    { id: "warm_wood", name: "Тёплый дуб · графит", hex: "#B28458", finish: "wood", lowerHex: "#3C3A38", lowerFinish: "matte" },
+    { id: "graphite", name: "Графит · орех", hex: "#42403E", finish: "matte", lowerHex: "#6E4B32", lowerFinish: "wood" },
+    { id: "basalt", name: "Глубокий камень", hex: "#32373A", finish: "matte", lowerHex: "#232628", lowerFinish: "matte" },
+    { id: "silk_white", name: "Белый шёлк · орех", hex: "#EDE8DF", finish: "matte", lowerHex: "#7A563C", lowerFinish: "wood" }
   ],
 
   facades: [
@@ -242,7 +245,7 @@ window.SHOWROOM_DEFAULTS = {
     { brand: "ЛДСП / МДФ", role: "Корпуса и внутренние полки", detail: "Плиты высокой плотности с влагостойкой кромкой по периметру — держат геометрию и рассчитаны на ежедневную нагрузку." },
     { brand: "Soft-Touch", role: "Матовые фасады", detail: "Спокойное бархатистое покрытие, на котором не остаётся следов от пальцев и которое сохраняет оттенок у окна." },
     { brand: "HPL / Кварц", role: "Столешницы и фартуки", detail: "Единый комплект с реалистичной текстурой камня или тёплого дерева — не боится влаги, пара и бытовой химии." },
-    { brand: "Доводчики + Gola", role: "Фурнитура и профиль", detail: "Петли и направляющие скрытого монтажа с мягким закрыванием, плюс профиль без ручек и тёплая подсветка 2700K." }
+    { brand: "Доводчики + Gola", role: "Фурнитура и профиль", detail: "Петли и направляющие скрытого монтажа с мягким закрыванием, плюс профиль без ручек и мягкая тёплая подсветка." }
   ],
 
   stages: [

@@ -37,27 +37,27 @@ export function lerpVec3(a, b, t) {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
 
-// Slightly lowered eye-level architectural framing
+// Slightly lowered eye-level architectural framing (fits full limestone podium cleanly)
 export const HERO_CAMERA_START = {
-  pos: [4.25, 2.18, 5.05],
-  target: [0.02, 1.08, -0.14]
+  pos: [4.62, 2.24, 5.52],
+  target: [0.06, 0.98, -0.04]
 };
 
 export const HERO_CAMERA_END = {
-  pos: [3.72, 1.98, 4.44],
-  target: [0.02, 1.06, -0.14]
+  pos: [4.16, 2.06, 4.96],
+  target: [0.06, 0.96, -0.04]
 };
 
 const PHASE_FOCUSES = {
   corpus: {
     // Clean left-to-right installer wave of carcasses & legs; hardware still at 0
     t: 0.115,
-    camera: { pos: [4.28, 2.34, 5.02], target: [0.02, 1.08, -0.16] }
+    camera: { pos: [4.62, 2.38, 5.46], target: [0.06, 0.98, -0.06] }
   },
   hardware: {
-    // Straight-on close-up into 3-stage rails, screw plates, shelf pins & cup hinges (fronts === 0)
+    // Straight-on close-up into 3-stage rails, screw plates, shelf pins & cup hinges (fronts === 0, no oven)
     t: 0.36,
-    camera: { pos: [-0.08, 0.94, 1.66], target: [-0.17, 0.49, -0.56] }
+    camera: { pos: [0.04, 0.94, 1.66], target: [-0.10, 0.49, -0.56] }
   },
   fronts: {
     // Medium showcase capturing vitrine dishware, concealed hood, oven, sink & open top drawer

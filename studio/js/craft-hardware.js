@@ -20,7 +20,7 @@ function buildCutleryTray(THREE, parent, materials, addBox, regGeo, boxW, boxD, 
     addBox(tray, 0.008, th - 0.004, td - 0.143, materials.woodLight, dx, 0, 0.0625, false);
   }
   addBox(tray, tw - 0.018, th - 0.004, 0.008, materials.woodLight, 0, 0, -td / 2 + 0.13, false);
-  const slotXs = [-0.252, -0.126, 0.0, 0.126];
+  const slotXs = [-0.236, -0.118, 0.0, 0.118];
   slotXs.forEach((sx, si) => {
     for (let k = -1; k <= 1; k++) {
       const len = 0.21 + (si === 2 ? 0.02 : 0);
@@ -43,8 +43,8 @@ export function buildHardwareModules(THREE, materials, helpers) {
   const baseY = 0.12, baseH = 0.74, depth = 0.6, backZ = -0.98, frontZ = backZ + depth;
   const dMidY = baseY + baseH / 2, dMidZ = backZ + depth / 2;
 
-  // --- 1. Three-drawer showcase base (x: -0.88 .. -0.10, w = 0.78) — strict +Z installer entry ---
-  const dW = 0.78, dCx = -0.49, innerW = dW - T * 2;
+  // --- 1. Three-drawer showcase base (x: -0.84 .. -0.10, w = 0.74; leaves 4cm corner filler clear of oven tower) ---
+  const dW = 0.74, dCx = -0.47, innerW = dW - T * 2;
   trackPart(addBox(group, dW, baseH, T, materials.carcass, dCx, dMidY, backZ + T / 2), "corpus", [0, 0, 0.26], 0.18);
   trackPart(addBox(group, innerW, T, depth, materials.carcass, dCx, baseY + T / 2, dMidZ), "corpus", [0, 0, 0.32], 0.195);
   trackPart(addBox(group, T, baseH, depth, materials.carcass, dCx - dW / 2 + T / 2, dMidY, dMidZ), "corpus", [0, 0.02, 0.36], 0.21);
@@ -91,8 +91,8 @@ export function buildHardwareModules(THREE, materials, helpers) {
   // 3 slim double-wall steel drawer boxes + oak bottom + beveled facades (bottom-to-top cascade)
   const drawerSpecs = [
     { y: 0.125, h: 0.270, boxH: 0.165, stag: 0.04 },
-    { y: 0.408, h: 0.252, boxH: 0.155, stag: 0.16 },
-    { y: 0.673, h: 0.162, boxH: 0.095, stag: 0.28 }
+    { y: 0.408, h: 0.252, boxH: 0.155, stag: 0.28 },
+    { y: 0.673, h: 0.162, boxH: 0.095, stag: 0.32 }
   ];
   let topDrawerSlide = null;
   const boxD = 0.47, boxW = innerW - 0.052;
@@ -111,7 +111,7 @@ export function buildHardwareModules(THREE, materials, helpers) {
       topDrawerSlide = slide;
     }
     addBox(slide, dW - 0.002, sp.h + 0.004, 0.004, materials.darkRecess, 0, 0, 0.002, false);
-    addRound(slide, dW - G, sp.h - 0.004, FT, materials.facade, 0, 0, FT / 2 + 0.004);
+    addRound(slide, dW - G, sp.h - 0.004, FT, materials.facadeLower, 0, 0, FT / 2 + 0.004);
     addBox(slide, dW - G - 0.006, 0.008, 0.012, materials.bronze, 0, sp.h / 2 + 0.003, 0.011);
     group.add(dr);
     trackPart(dr, "fronts", [0, 0, 0.38 + idx * 0.04], sp.stag);
@@ -171,7 +171,7 @@ export function buildHardwareModules(THREE, materials, helpers) {
   const doorStag = 0.34;
   doorHolder.position.set(hCx + hW / 2 - G / 2, dMidY - 0.006, frontZ + FT + 0.004);
   const doorPivot = new THREE.Group();
-  addRound(doorPivot, hW - G, baseH - 0.032, FT, materials.facade, -(hW - G) / 2, 0, -FT / 2);
+  addRound(doorPivot, hW - G, baseH - 0.032, FT, materials.facadeLower, -(hW - G) / 2, 0, -FT / 2);
   addBox(doorPivot, hW - G - 0.006, 0.008, 0.012, materials.bronze, -(hW - G) / 2, (baseH - 0.032) / 2 + 0.005, -FT / 2 - 0.003);
   doorHolder.add(doorPivot);
   group.add(doorHolder);
@@ -181,13 +181,13 @@ export function buildHardwareModules(THREE, materials, helpers) {
     group,
     applyMotion(evalState) {
       const hwShow = evalState.hardware * (1 - clamp01(evalState.frontsLinear * 2.2));
-      const topProg = clamp01((evalState.frontsLinear - 0.28) / 0.72);
+      const topProg = clamp01((evalState.frontsLinear - 0.32) / 0.68);
       const topOpen = evalState.drawerOpen * topProg;
       for (const r of midRails) {
-        r.mesh.position.z = r.baseZ + (r.tier === 2 ? Math.max(hwShow * 0.14, topOpen * 0.45) : hwShow * 0.14);
+        r.mesh.position.z = r.baseZ + (r.tier === 2 ? Math.max(hwShow * 0.11, topOpen * 0.42) : hwShow * 0.11);
       }
       for (const r of innerRails) {
-        r.mesh.position.z = r.baseZ + (r.tier === 2 ? Math.max(hwShow * 0.28, topOpen * 0.88) : hwShow * 0.28);
+        r.mesh.position.z = r.baseZ + (r.tier === 2 ? Math.max(hwShow * 0.22, topOpen * 0.84) : hwShow * 0.22);
       }
       if (topDrawerSlide) topDrawerSlide.position.z = topOpen;
       const doorProg = clamp01((evalState.frontsLinear - doorStag) / (1 - doorStag));

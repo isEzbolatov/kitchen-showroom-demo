@@ -1,13 +1,13 @@
 import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js?v=3";
-import { clamp01, easeOutQuint, smoothstep } from "./craft-timeline.js?v=5.1";
-import { buildHardwareModules } from "./craft-hardware.js?v=5.1";
+import { clamp01, easeOutQuint, smoothstep } from "./craft-timeline.js?v=6";
+import { buildHardwareModules } from "./craft-hardware.js?v=6";
 import {
   buildBacksplash,
   buildConcealedHood,
   buildCountertopAndSink,
   buildCountertopProps,
   buildOvenAndMicro
-} from "./craft-details.js?v=5";
+} from "./craft-details.js?v=6";
 import { buildVitrine } from "./craft-vitrine.js?v=5";
 
 const T = 0.018;
@@ -45,6 +45,7 @@ export function buildKitchenAssembly(THREE, materials) {
   const trackPart = (obj, phase, offset, stagger = 0, opts = null) => {
     animated.push({
       obj, phase, rest: obj.position.clone(), offset, stagger,
+      span: opts && typeof opts.span === "number" ? opts.span : null,
       isShadowGap: Boolean(opts && opts.isShadowGap),
       growY: Boolean(opts && opts.growY)
     });
@@ -67,16 +68,17 @@ export function buildKitchenAssembly(THREE, materials) {
       trackPart(addBox(root, w - T, T, d - T * 2, mat, cx + T / 2, yBot + h - T / 2, cz), "corpus", [0.40, 0.04, zPad], baseStag + 0.06);
     } else {
       const yLift = upper ? 0.04 : 0;
-      trackPart(addBox(root, w, h, T, mat, cx, midY, cz - d / 2 + T / 2), "corpus", [0, yLift, 0.26], baseStag);
-      trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + T / 2, cz + T / 2), "corpus", [0, upper ? 0.02 : 0, 0.32], baseStag + 0.015);
-      trackPart(addBox(root, T, h, d - T, mat, cx - w / 2 + T / 2, midY, cz + T / 2), "corpus", [0, yLift + 0.01, 0.36], baseStag + 0.03);
-      trackPart(addBox(root, T, h, d - T, mat, cx + w / 2 - T / 2, midY, cz + T / 2), "corpus", [0.04, yLift + 0.01, 0.40], baseStag + 0.045);
+      const zS = upper && corner ? 0.72 : 1;
+      trackPart(addBox(root, w, h, T, mat, cx, midY, cz - d / 2 + T / 2), "corpus", [0, yLift, 0.26 * zS], baseStag);
+      trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + T / 2, cz + T / 2), "corpus", [0, upper ? 0.02 : 0, 0.32 * zS], baseStag + 0.015);
+      trackPart(addBox(root, T, h, d - T, mat, cx - w / 2 + T / 2, midY, cz + T / 2), "corpus", [0, yLift + 0.01, 0.36 * zS], baseStag + 0.03);
+      trackPart(addBox(root, T, h, d - T, mat, cx + w / 2 - T / 2, midY, cz + T / 2), "corpus", [corner ? 0 : 0.04, yLift + 0.01, 0.40 * zS], baseStag + 0.045);
       if (openTop) {
         const stD = 0.06;
-        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz - d / 2 + T + stD / 2), "corpus", [0, 0.04, 0.38], baseStag + 0.06);
-        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz + d / 2 - stD / 2), "corpus", [0, 0.04, 0.42], baseStag + 0.075);
+        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz - d / 2 + T + stD / 2), "corpus", [0, 0.04, 0.38 * zS], baseStag + 0.06);
+        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz + d / 2 - stD / 2), "corpus", [0, 0.04, 0.42 * zS], baseStag + 0.075);
       } else {
-        trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + h - T / 2, cz + T / 2), "corpus", [0, upper ? 0.05 : 0.04, 0.36], baseStag + 0.06);
+        trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + h - T / 2, cz + T / 2), "corpus", [0, upper ? 0.05 : 0.04, 0.36 * zS], baseStag + 0.06);
       }
     }
     const ys = Array.isArray(shelves)
@@ -93,21 +95,26 @@ export function buildKitchenAssembly(THREE, materials) {
 
   const helpers = { addBox, addRound, addAoStrip, trackPart, regGeo };
 
-  // --- Ground shadow plane + baked soft L-shaped contact shadow ---
+  // --- Architectural honed limestone floor podium (top at y = 0, dark graphite cut edges) ---
+  const podiumMats = [materials.plinth, materials.plinth, materials.floorPodium, materials.plinth, materials.plinth, materials.plinth];
+  const podium = new THREE.Mesh(regGeo(new THREE.BoxGeometry(3.28, 0.028, 2.18)), podiumMats);
+  podium.position.set(0.10, -0.014, 0.05);
+  podium.receiveShadow = true; podium.castShadow = true;
+  root.add(podium);
   const shadowMat = new THREE.ShadowMaterial({ opacity: 0.28 });
   const floor = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(11, 11)), shadowMat);
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true;
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.029; floor.receiveShadow = true;
   root.add(floor);
-  const contact = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(5.3, 4.5)), materials.contactShadow);
-  contact.rotation.x = -Math.PI / 2; contact.position.set(0.0, 0.001, -0.05);
+  const contact = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(3.26, 2.16)), materials.contactShadow);
+  contact.rotation.x = -Math.PI / 2; contact.position.set(0.10, 0.0012, 0.05);
   root.add(contact);
 
-  // --- Architectural cutaway L-wall shell (stationary stage for real-installer context) ---
+  // --- Architectural cutaway L-wall shell (stationary stage, continuous flush L-soffit) ---
   const wallG = new THREE.Group();
   addBox(wallG, 3.16, 2.28, 0.06, materials.wallShell, 0.04, 1.14, -1.01);
   addBox(wallG, 0.06, 2.28, 1.94, materials.wallShell, -1.51, 1.14, -0.01);
   addBox(wallG, 3.16, 0.05, 0.36, materials.wallShell, 0.04, 2.305, -0.86);
-  addBox(wallG, 0.60, 0.05, 1.24, materials.wallShell, -1.24, 2.305, 0.34);
+  addBox(wallG, 0.60, 0.05, 1.64, materials.wallShell, -1.24, 2.305, 0.14);
   root.add(wallG);
 
   // --- Adjustable black plinth legs growing smoothly upward from floor y = 0 ---
@@ -123,8 +130,8 @@ export function buildKitchenAssembly(THREE, materials) {
     const ft = new THREE.Mesh(footGeo, materials.darkMetal); ft.position.y = 0.005; lg.add(ft);
     root.add(trackPart(lg, "corpus", [0, 0, 0], i * 0.012, { growY: true }));
   });
-  trackPart(addBox(root, 0.018, 0.118, 1.33, materials.facade, -0.92, 0.06, 0.254), "fronts", [0.22, 0, 0], 0.02);
-  trackPart(addBox(root, 2.48, 0.118, 0.018, materials.facade, 0.32, 0.06, -0.42), "fronts", [0, 0, 0.22], 0.04);
+  trackPart(addBox(root, 0.018, 0.118, 1.33, materials.plinth, -0.92, 0.06, 0.254), "fronts", [0.22, 0, 0], 0.02);
+  trackPart(addBox(root, 2.48, 0.118, 0.018, materials.plinth, 0.32, 0.06, -0.42), "fronts", [0, 0, 0.22], 0.04);
 
   // --- Left wing: Tall fridge column & oven/microwave tower (strict +X entry) ---
   addExplodedCabinet(-1.18, 0.12, 0.62, 0.60, 2.10, 0.60, materials.carcass, 0.04, 4, "x");
@@ -139,22 +146,35 @@ export function buildKitchenAssembly(THREE, materials) {
   [[0.125, 0.27], [0.40, 0.238], [1.655, 0.56]].forEach(([y, h], i) => {
     trackPart(addRound(root, FT, h - G, 0.60 - G, materials.facade, -0.868, y + h / 2, 0.02), "fronts", [0.36, 0, 0], 0.08 + i * 0.06);
   });
-  root.add(trackPart(buildOvenAndMicro(THREE, materials, helpers), "hardware", [0.48, 0, 0], 0.18));
+  root.add(trackPart(buildOvenAndMicro(THREE, materials, helpers), "fronts", [0.30, 0, 0], 0.18, { span: 0.22 }));
 
   // Matching top cap panels (y_top = 2.238; +0.035 lift stays below soffit y = 2.28)
   trackPart(addRound(root, 0.60, 0.018, 1.20, materials.facade, -1.18, 2.229, 0.32), "fronts", [0.24, 0.035, 0], 0.10);
-  trackPart(addRound(root, 1.44, 0.018, 0.36, materials.facade, -0.16, 2.229, -0.80), "fronts", [0, 0.035, 0.24], 0.14);
+  trackPart(addRound(root, 2.04, 0.018, 0.36, materials.facade, -0.46, 2.229, -0.80), "fronts", [0, 0.035, 0.24], 0.14);
+  // Cladding panel on exposed -Z side of oven tower above countertop (faces open corner niche)
+  trackPart(addBox(root, 0.60, 1.32, 0.010, materials.facade, -1.18, 1.56, -0.285), "fronts", [0.26, 0, 0], 0.08);
 
   // Continuous vertical dark bronze Gola channel between fridge & oven towers (peeks cleanly in 6mm gap)
   trackPart(addBox(root, 0.016, 2.09, 0.005, materials.bronze, -0.867, 1.17, 0.32), "hardware", [0.22, 0, 0], 0.16);
 
-  // Corner left walnut return (diagonal +X/+Z entry so zero wall clipping)
+  // Lower corner: clean flush L-joined facadeLower filler panels (clear of oven glass by 21mm)
   addExplodedCabinet(-1.18, 0.12, -0.63, 0.60, 0.74, 0.70, materials.carcass, 0.14, 0, { faceDir: "x", corner: true });
-  trackPart(addRound(root, FT, 0.71, 0.09, materials.wood, -0.892, 0.482, -0.328), "fronts", [0.24, 0, 0.12], 0.12);
-  const cornerUpG = new THREE.Group();
-  addBox(cornerUpG, 0.60, 0.74, 0.36, materials.wood, -1.18, 1.85, -0.80);
-  addBox(cornerUpG, 0.36, 0.74, 0.34, materials.wood, -1.30, 1.85, -0.45);
-  root.add(trackPart(cornerUpG, "corpus", [0.24, 0.04, 0.24], 0.28));
+  trackPart(addRound(root, 0.040 - G / 2, 0.708, FT, materials.facadeLower, -0.86, 0.482, -0.366), "fronts", [0, 0, 0.28], 0.08);
+  trackPart(addBox(root, 0.040, 0.008, 0.012, materials.bronze, -0.86, 0.838, -0.369), "fronts", [0, 0, 0.28], 0.08);
+  trackPart(addRound(root, FT, 0.708, 0.072, materials.facadeLower, -0.868, 0.482, -0.318), "fronts", [0.24, 0, 0], 0.10);
+  trackPart(addBox(root, 0.008, 0.706, 0.008, materials.shadowGap, -0.878, 0.482, -0.358, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
+  // Upper corner: seamless 4th matching upper cabinet door + fluted-walnut floating-shelf niche
+  addExplodedCabinet(-1.18, 1.48, -0.80, 0.60, 0.74, 0.36, materials.carcass, 0.27, 1, { upper: true, corner: true });
+  trackPart(addBox(root, 0.594, 0.734, 0.002, materials.shadowGap, -1.18, 1.85, -0.618, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
+  trackPart(addBox(root, 0.0035, 0.732, 0.014, materials.shadowGap, -0.88, 1.85, -0.606, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
+  trackPart(addRound(root, 0.60 - G, 0.74 - G, FT, materials.facade, -1.18, 1.85, -0.606), "fronts", [0, 0, 0.26], 0.04, { span: 0.20 });
+  trackPart(addBox(root, 0.012, 0.736, 0.305, materials.woodFluted, -1.474, 1.85, -0.443), "fronts", [0.20, 0, 0], 0.24);
+  [1.70, 1.96].forEach((sy, i) => {
+    trackPart(addRound(root, 0.22, 0.022, 0.30, materials.wood, -1.356, sy, -0.443), "fronts", [0.22, 0, 0], 0.32 + i * 0.06);
+  });
+  const nicheJar = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.036, 0.040, 0.095, 18)), materials.ceramicSand);
+  nicheJar.position.set(-1.348, 1.759, -0.43); nicheJar.castShadow = true; nicheJar.receiveShadow = true;
+  root.add(trackPart(nicheJar, "fronts", [0.20, 0.04, 0], 0.42));
 
   // --- Back run showcase hardware modules (3-drawer + cutlery tray + hinged door) ---
   const hw = buildHardwareModules(THREE, materials, helpers);
@@ -163,11 +183,23 @@ export function buildKitchenAssembly(THREE, materials) {
   // --- Sink base (openTop) & walnut end base ---
   addExplodedCabinet(0.78, 0.12, -0.68, 0.64, 0.74, 0.60, materials.carcass, 0.29, 0, { openTop: true });
   trackPart(addBox(root, 0.636, 0.714, 0.002, materials.shadowGap, 0.78, 0.482, -0.378, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
-  trackPart(addRound(root, 0.64 - G, 0.708, FT, materials.facade, 0.78, 0.482, -0.366), "fronts", [0, 0, 0.34], 0.26);
+  trackPart(addRound(root, 0.64 - G, 0.708, FT, materials.facadeLower, 0.78, 0.482, -0.366), "fronts", [0, 0, 0.34], 0.26);
   trackPart(addBox(root, 0.63, 0.008, 0.012, materials.bronze, 0.78, 0.842, -0.369), "fronts", [0, 0, 0.34], 0.26);
 
   addExplodedCabinet(1.33, 0.12, -0.68, 0.46, 0.74, 0.60, materials.carcass, 0.33, 1);
-  trackPart(addRound(root, 0.46 - G, 0.715, FT, materials.wood, 1.33, 0.485, -0.366), "fronts", [0, 0, 0.34], 0.30);
+  // Real 3D fluted walnut end-base facade (15 vertical slats on dark groove backing)
+  const flutedDoor = new THREE.Group();
+  flutedDoor.position.set(1.33, 0.485, -0.369);
+  addBox(flutedDoor, 0.46 - G, 0.713, 0.014, materials.darkRecess, 0, 0, 0);
+  const slatGeo = regGeo(new THREE.BoxGeometry(0.017, 0.715, 0.008));
+  for (let i = 0; i < 15; i++) {
+    const sx = -0.21 + i * 0.030;
+    const sl = new THREE.Mesh(slatGeo, materials.wood);
+    sl.position.set(sx, 0, 0.010);
+    sl.castShadow = true; sl.receiveShadow = true;
+    flutedDoor.add(sl);
+  }
+  root.add(trackPart(flutedDoor, "fronts", [0, 0, 0.34], 0.30));
   trackPart(addRound(root, FT, 0.86, 0.60, materials.wood, 1.572, 0.43, -0.68), "fronts", [0.28, 0, 0], 0.28);
 
   // --- Backsplash (front press) & Countertop + hollow sink + cooktop (strict +Y drop) ---
@@ -217,7 +249,8 @@ export function buildKitchenAssembly(THREE, materials) {
           continue;
         }
         const lin = evalState[phaseKey[it.phase]];
-        const pLin = it.stagger > 0 ? clamp01((lin - it.stagger) / Math.max(0.05, 1 - it.stagger)) : lin;
+        const win = it.span !== null ? it.span : (1 - it.stagger);
+        const pLin = (it.stagger > 0 || it.span !== null) ? clamp01((lin - it.stagger) / Math.max(0.05, win)) : lin;
         const p = easeOutQuint(pLin);
         const inv = 1 - p;
         it.obj.position.set(it.rest.x + it.offset[0] * inv, it.rest.y + it.offset[1] * inv, it.rest.z + it.offset[2] * inv);
