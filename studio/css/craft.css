@@ -1,0 +1,343 @@
+/* Interactive 3D Kitchen Assembly Section (no sticky pinning) */
+.craft-section {
+  padding: 88px 0;
+  background: var(--bg-obsidian);
+  border-bottom: 1px solid var(--line-hairline);
+  scroll-margin-top: 84px;
+}
+
+.craft-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.86fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.craft-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: var(--bg-titanium);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-glass);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.craft-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 42px rgba(20, 19, 18, 0.04);
+}
+
+.craft-poster,
+.craft-canvas-host,
+.craft-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.craft-poster,
+.craft-video {
+  object-fit: cover;
+  display: block;
+}
+
+.craft-poster {
+  z-index: 2;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.craft-stage.is-webgl-ready .craft-poster,
+.craft-stage.is-video-mode .craft-poster {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.craft-canvas-host {
+  z-index: 1;
+}
+
+.craft-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.craft-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.craft-video {
+  z-index: 1;
+}
+
+.craft-stage-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.craft-pill-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-silver);
+  font-size: 0.78rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--glass-highlight);
+  pointer-events: none;
+}
+
+.craft-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.craft-controls .dock-arrow {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  color: var(--ink-platinum);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--glass-highlight);
+}
+
+.craft-controls .dock-arrow:hover {
+  border-color: var(--glass-border-strong);
+}
+
+/* Right Editorial Panel */
+.craft-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.craft-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+
+.craft-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.7vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink-platinum);
+}
+
+.craft-lead {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink-silver);
+}
+
+.craft-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+@media (max-width: 1220px) {
+  .craft-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+}
+
+.craft-tab {
+  position: relative;
+  min-height: 38px;
+  padding: 0 8px 4px;
+  border: 0;
+  border-bottom: 2px solid var(--line-hairline);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 180ms var(--ease-out);
+}
+
+.craft-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--champagne);
+  transform: scaleX(var(--tab-progress, 0));
+  transform-origin: left center;
+  transition: transform 160ms var(--ease-out);
+}
+
+.craft-tab:hover,
+.craft-tab.is-active {
+  color: var(--ink-platinum);
+}
+
+.craft-tab.is-active {
+  font-weight: 600;
+}
+
+.craft-tab.is-active::after {
+  transform: scaleX(var(--tab-progress, 1));
+}
+
+.craft-phase-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-titanium);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  min-height: 138px;
+}
+
+.craft-phase-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink-platinum);
+}
+
+.craft-phase-card p {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-silver);
+}
+
+.craft-phase-note {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--champagne);
+}
+
+.craft-tones-wrap {
+  padding-top: 6px;
+  border-top: 1px solid var(--line-hairline);
+}
+
+.craft-tones-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.craft-tones-head strong {
+  color: var(--ink-platinum);
+  font-weight: 500;
+}
+
+.craft-tones-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.craft-tone-dot {
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--glass-border-strong);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.craft-tone-dot:hover {
+  transform: scale(1.1);
+}
+
+.craft-tone-dot.is-active {
+  border-color: var(--champagne);
+  box-shadow: 0 0 0 2px var(--champagne-tint);
+}
+
+.craft-tone-dot span {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+
+@media (max-width: 1080px) {
+  .craft-shell {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .craft-phase-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .craft-section {
+    padding: 56px 0;
+  }
+
+  .craft-stage {
+    aspect-ratio: 4 / 3.4;
+    border-radius: 20px;
+  }
+
+  .craft-stage-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .craft-pill-hint {
+    font-size: 0.72rem;
+    padding: 5px 10px;
+  }
+
+  .craft-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+}

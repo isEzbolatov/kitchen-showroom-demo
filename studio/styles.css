@@ -130,7 +130,7 @@ body {
 }
 
 ::selection {
-  background: rgba(212, 181, 143, 0.28);
+  background: var(--champagne-tint);
   color: var(--ink-platinum);
 }
 
@@ -261,6 +261,29 @@ input, textarea {
 
 .brand-mark svg {
   transition: transform 360ms var(--ease-out);
+}
+
+.brand-mark img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.brand-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--champagne-border);
+  background: var(--champagne-tint);
+  color: var(--ink-platinum);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .brand-c-arc {
@@ -711,6 +734,10 @@ input, textarea {
 .founder-section {
   background: var(--bg-obsidian);
   border-bottom: 1px solid var(--line-hairline);
+}
+
+#about[hidden] + .stages-section {
+  background: var(--bg-obsidian);
 }
 
 .section-header {
@@ -1455,13 +1482,13 @@ input, textarea {
 
 @keyframes sheetPulse {
   0% {
-    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 0 rgba(212, 181, 143, 0.55);
+    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 0 var(--champagne-border);
   }
   55% {
-    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 8px rgba(212, 181, 143, 0.22);
+    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 8px var(--champagne-tint);
   }
   100% {
-    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 0 rgba(212, 181, 143, 0);
+    box-shadow: var(--glass-highlight), var(--shadow-glass), 0 0 0 0 transparent;
   }
 }
 
@@ -2045,7 +2072,8 @@ input, textarea {
   overflow-y: auto;
 }
 
-.modal-actions {
+.modal-actions,
+.modal-channel-list {
   display: flex;
   flex-direction: column;
   gap: 10px;

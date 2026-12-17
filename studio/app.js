@@ -1,39 +1,28 @@
 (function () {
   "use strict";
 
-  var DATA = window.CARAMEL_DATA;
-  if (!DATA) return;
-
+  var initialized = false;
+  var DATA = null;
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!prefersReduced) {
-    document.documentElement.classList.add("js-motion");
-  }
 
   var state = {
     heroSlideIdx: 0,
     projectFilter: "all",
     projectPhotoIdx: {},
     mode: "calc",
-    layoutId: "straight",
+    layoutId: "",
     meters: 3.0,
-    toneId: "cashmere",
-    facadeId: "kronospan",
+    toneId: "",
+    facadeId: "",
     selectedOptions: {},
     city: "",
-    measureSlot: DATA.measureSlots[0],
+    measureSlot: "",
     lightboxItems: [],
     lightboxIdx: 0,
     displayedMin: null,
     displayedMax: null,
     priceRafId: null
   };
-
-  DATA.options.forEach(function (opt) {
-    if (opt.defaultOn) state.selectedOptions[opt.id] = true;
-  });
-  DATA.projects.forEach(function (p) {
-    state.projectPhotoIdx[p.id] = 0;
-  });
 
   function formatRub(val) {
     return Math.round(val / 500) * 500;
@@ -341,6 +330,19 @@
   }
 
   /* Projects Gallery */
+  function syncProjectFilters() {
+    var bar = document.getElementById("project-filters");
+    if (!bar) return;
+    var cats = {};
+    DATA.projects.forEach(function (p) { if (p.category) cats[p.category] = true; });
+    var count = Object.keys(cats).length;
+    bar.hidden = count <= 1;
+    bar.querySelectorAll(".filter-btn").forEach(function (btn) {
+      var f = btn.getAttribute("data-filter");
+      btn.hidden = f !== "all" && !cats[f];
+    });
+  }
+
   function renderProjects(animateEnter) {
     var grid = document.getElementById("projects-grid");
     if (!grid) return;
@@ -510,6 +512,7 @@
     syncModeTabs(true);
     renderCalculatorControls();
     updateAllOutputs();
+    document.dispatchEvent(new CustomEvent("showroom:tone", { detail: { tone: getTone(), source: "calc" } }));
 
     var calcEl = document.getElementById("calculator");
     if (calcEl) calcEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
@@ -601,6 +604,7 @@
           state.toneId = t.id;
           renderCalculatorControls();
           updateAllOutputs();
+          document.dispatchEvent(new CustomEvent("showroom:tone", { detail: { tone: t, source: "calc" } }));
         });
         toneRow.appendChild(btn);
       });
@@ -779,7 +783,7 @@
     var cityInput = document.getElementById("client-city");
     if (!host) return;
     host.textContent = "";
-    var quickCities = ["Подольск", "Москва", "Видное", "Чехов", "Домодедово"];
+    var quickCities = (DATA.studio && Array.isArray(DATA.studio.cities)) ? DATA.studio.cities : [];
     quickCities.forEach(function (city) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -922,7 +926,7 @@
     var cityInput = document.getElementById("client-city");
     var cityVal = cityInput ? cityInput.value.trim() : state.city;
     var lines = [
-      "Заявка с сайта Caramel",
+      "Заявка с сайта " + ((DATA.studio && DATA.studio.name) || ""),
       "Имя: " + name,
       "Телефон: " + phone
     ];
@@ -943,15 +947,6 @@
       lines.push("Ориентир: " + q.priceLabel + " (" + q.daysLabel + ")");
     }
     return lines.join("\n");
-  }
-
-  function buildWhatsappUrl(summaryText) {
-    var base = "https://wa.me/" + DATA.studio.whatsappDigits;
-    var trimmed = summaryText;
-    while (base.length + 6 + encodeURIComponent(trimmed).length > 1950 && trimmed.length > 40) {
-      trimmed = trimmed.slice(0, -25).trim();
-    }
-    return base + "?text=" + encodeURIComponent(trimmed);
   }
 
   function validateForm() {
@@ -987,29 +982,48 @@
     }
   }
 
-  function openLeadModal(summaryText, preferWa) {
+  function openLeadModal(summaryText, preferIdx) {
     var modal = document.getElementById("lead-modal");
     var sumEl = document.getElementById("lead-modal-summary");
     var statusEl = document.getElementById("lead-modal-status");
-    var vkLink = document.getElementById("modal-vk-link");
-    var waLink = document.getElementById("modal-wa-link");
+    var chHost = document.getElementById("lead-modal-channels");
+    var copyBtn = document.getElementById("modal-copy-btn");
     if (!modal || !sumEl) return;
 
     sumEl.textContent = summaryText;
-    if (vkLink) vkLink.href = DATA.studio.vkMessageUrl;
-    var waHref = buildWhatsappUrl(summaryText);
-    if (waLink) waLink.href = waHref;
+    var channels = typeof window.showroomGetChannels === "function" ? window.showroomGetChannels(DATA) : [];
+    var focusTarget = null;
+    if (chHost) {
+      chHost.textContent = "";
+      channels.forEach(function (ch, idx) {
+        var a = document.createElement("a");
+        a.className = (idx === preferIdx ? "btn btn-platinum btn-full" : "btn btn-glass btn-full");
+        a.href = ch.buildTextHref(summaryText);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Открыть " + ch.shortLabel;
+        chHost.appendChild(a);
+        if (idx === preferIdx) focusTarget = a;
+      });
+      if (!channels.length && DATA.studio && DATA.studio.phoneRaw && DATA.studio.phoneDisplay) {
+        var tel = document.createElement("a");
+        tel.className = "btn btn-platinum btn-full";
+        tel.href = "tel:" + DATA.studio.phoneRaw;
+        tel.textContent = "Позвонить " + DATA.studio.phoneDisplay;
+        chHost.appendChild(tel);
+      }
+      if (!focusTarget) focusTarget = (channels.length && chHost.firstChild) ? chHost.firstChild : copyBtn;
+    }
 
     copyToClipboard(summaryText, function (copied) {
       if (statusEl) {
         statusEl.textContent = copied
-          ? "Текст заявки уже скопирован в буфер — просто вставьте его в сообщения ВК или сразу отправьте в WhatsApp."
-          : "Скопируйте текст ниже и отправьте его в сообщения ВК или нажмите кнопку WhatsApp с уже заполненным текстом.";
+          ? "Текст заявки уже скопирован в буфер — выберите удобный способ связи ниже и вставьте сообщение."
+          : "Скопируйте текст ниже и отправьте удобным способом связи.";
       }
     });
 
     modal.hidden = false;
-    var focusTarget = preferWa ? waLink : vkLink;
     if (focusTarget) focusTarget.focus();
   }
 
@@ -1034,7 +1048,7 @@
 
     var applyContent = function () {
       img.src = item.src;
-      img.alt = item.caption || item.alt || "Проект студии мебели Caramel";
+      img.alt = item.caption || item.alt || ("Проект " + ((DATA.studio && DATA.studio.fullName) || ""));
       if (cap) {
         cap.textContent = (state.lightboxIdx + 1) + " / " + state.lightboxItems.length + " · " + (item.caption || item.title || "");
       }
@@ -1109,16 +1123,16 @@
         e.preventDefault();
         var data = validateForm();
         if (!data) return;
-        openLeadModal(buildLeadSummary(data.name, data.phone), false);
+        openLeadModal(buildLeadSummary(data.name, data.phone), 0);
       });
     }
 
-    var waDirect = document.getElementById("submit-wa-direct");
-    if (waDirect) {
-      waDirect.addEventListener("click", function () {
+    var secBtn = document.getElementById("submit-secondary-btn");
+    if (secBtn) {
+      secBtn.addEventListener("click", function () {
         var data = validateForm();
         if (!data) return;
-        openLeadModal(buildLeadSummary(data.name, data.phone), true);
+        openLeadModal(buildLeadSummary(data.name, data.phone), 1);
       });
     }
 
@@ -1215,6 +1229,8 @@
     var metaTheme = document.getElementById("meta-theme-color");
     var root = document.documentElement;
 
+    var storageKey = "showroom-theme-" + (DATA.slug || "caramel");
+
     function applyTheme(theme, persist) {
       var isLight = theme === "light";
       if (isLight) root.setAttribute("data-theme", "light");
@@ -1226,12 +1242,16 @@
       }
       if (persist) {
         try {
-          localStorage.setItem("caramel-theme-v2", isLight ? "light" : "dark");
+          localStorage.setItem(storageKey, isLight ? "light" : "dark");
         } catch (_) {}
       }
+      document.dispatchEvent(new CustomEvent("showroom:theme", { detail: { theme: isLight ? "light" : "dark" } }));
     }
 
-    var current = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var saved = null;
+    try { saved = localStorage.getItem(storageKey); } catch (_) {}
+    var defMode = (DATA.theme && DATA.theme.defaultMode === "dark") ? "dark" : "light";
+    var current = (saved === "light" || saved === "dark") ? saved : defMode;
     applyTheme(current, false);
 
     if (btn) {
@@ -1242,15 +1262,40 @@
     }
   }
 
-  initThemeToggle();
-  renderHeroSlides();
-  renderProjects(false);
-  renderCalculatorControls();
-  renderCities();
-  renderSlots();
-  renderStaticSections();
-  syncModeTabs(false);
-  updateAllOutputs();
-  initScrollReveals();
-  bindEvents();
+  window.initShowroomApp = function () {
+    if (initialized) return;
+    DATA = window.SHOWROOM_DATA;
+    if (!DATA) return;
+    initialized = true;
+    if (!prefersReduced) document.documentElement.classList.add("js-motion");
+
+    state.layoutId = DATA.layouts[0] ? DATA.layouts[0].id : "straight";
+    state.meters = DATA.layouts[0] ? DATA.layouts[0].defaultLen : 3.0;
+    state.toneId = DATA.tones[0] ? DATA.tones[0].id : "cashmere";
+    state.facadeId = DATA.facades[0] ? DATA.facades[0].id : "kronospan";
+    state.measureSlot = DATA.measureSlots[0] || "";
+    DATA.options.forEach(function (opt) { if (opt.defaultOn) state.selectedOptions[opt.id] = true; });
+    DATA.projects.forEach(function (p) { state.projectPhotoIdx[p.id] = 0; });
+
+    document.addEventListener("showroom:tone", function (e) {
+      var d = e.detail;
+      if (!d || d.source === "calc" || !d.tone || !d.tone.id || d.tone.id === state.toneId) return;
+      state.toneId = d.tone.id;
+      renderCalculatorControls();
+      updateAllOutputs();
+    });
+
+    initThemeToggle();
+    renderHeroSlides();
+    syncProjectFilters();
+    renderProjects(false);
+    renderCalculatorControls();
+    renderCities();
+    renderSlots();
+    renderStaticSections();
+    syncModeTabs(false);
+    updateAllOutputs();
+    initScrollReveals();
+    bindEvents();
+  };
 })();
