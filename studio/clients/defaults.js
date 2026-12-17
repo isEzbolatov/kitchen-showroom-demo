@@ -61,7 +61,7 @@ window.SHOWROOM_DEFAULTS = {
     eyebrow: "Инженерия и сборка",
     title: "Кухня, собранная до миллиметра",
     lead: "От жёсткого корпуса и скрытых направляющих до плавного доводчика и тёплой подсветки. Поверните макет или выберите этап, чтобы рассмотреть узлы ближе.",
-    durationMs: 2800,
+    durationMs: 3100,
     dragHint: "Потяните, чтобы повернуть",
     fallbackLight: "assets/placeholders/craft-fallback-light.jpg",
     fallbackDark: "assets/placeholders/craft-fallback-dark.jpg",

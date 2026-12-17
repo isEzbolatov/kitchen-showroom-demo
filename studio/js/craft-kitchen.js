@@ -1,8 +1,10 @@
-import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js";
-import { clamp01 } from "./craft-timeline.js?v=2";
-import { buildHardwareModules } from "./craft-hardware.js";
+import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js?v=3";
+import { clamp01 } from "./craft-timeline.js?v=3";
+import { buildHardwareModules } from "./craft-hardware.js?v=3";
+import { buildCountertopAndSink, buildOvenAndMicro, buildVitrineAndProps } from "./craft-details.js?v=3";
 
-const G = 0.005;
+const T = 0.018;
+const G = 0.006;
 const FT = 0.02;
 
 export function buildKitchenAssembly(THREE, materials) {
@@ -11,189 +13,196 @@ export function buildKitchenAssembly(THREE, materials) {
   const animated = [];
 
   const regGeo = (g) => { geos.push(g); return g; };
-
   const addBox = (parent, w, h, d, mat, x, y, z, shadow = true) => {
     const m = new THREE.Mesh(regGeo(new THREE.BoxGeometry(w, h, d)), mat);
     m.position.set(x, y, z);
-    m.castShadow = shadow;
-    m.receiveShadow = shadow;
+    m.castShadow = shadow; m.receiveShadow = shadow;
     parent.add(m);
     return m;
   };
-
   const addRound = (parent, w, h, d, mat, x, y, z) => {
-    const r = Math.min(0.0035, Math.min(w, h, d) * 0.25);
-    const geo = regGeo(new RoundedBoxGeometry(w, h, d, 2, r));
-    const m = new THREE.Mesh(geo, mat);
+    const r = Math.min(0.0045, Math.min(w, h, d) * 0.28);
+    const m = new THREE.Mesh(regGeo(new RoundedBoxGeometry(w, h, d, 3, r)), mat);
     m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    // Subtle hairline outline keeps every facade seam razor-sharp in light mode
-    if (mat === materials.facade || mat === materials.wood || mat === materials.countertop) {
-      const eGeo = regGeo(new THREE.EdgesGeometry(regGeo(new THREE.BoxGeometry(w + 0.0008, h + 0.0008, d + 0.0008))));
-      m.add(new THREE.LineSegments(eGeo, materials.seamLine));
-    }
+    m.castShadow = true; m.receiveShadow = true;
     parent.add(m);
     return m;
   };
-
-  const trackPart = (obj, phase, offset, stagger = 0) => {
-    animated.push({ obj, phase, rest: obj.position.clone(), offset, stagger });
+  const addAoStrip = (parent, w, h, x, y, z, rot, mat = materials.ao) => {
+    const m = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(w, h)), mat);
+    m.position.set(x, y, z); m.rotation.set(...rot);
+    m.renderOrder = 1;
+    parent.add(m);
+    return m;
+  };
+  const trackPart = (obj, phase, offset, stagger = 0, rotOffset = null, popAtEnd = false) => {
+    animated.push({
+      obj, phase, rest: obj.position.clone(),
+      restRot: obj.rotation.clone(), offset, stagger, rotOffset, popAtEnd
+    });
     return obj;
   };
 
-  // --- Ground shadow plane + baked soft L-shaped contact shadow ---
-  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.18 });
-  const floor = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(10, 10)), shadowMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.002;
-  floor.receiveShadow = true;
-  root.add(floor);
+  // Builds a real 5-panel exploded cabinet box + optional internal shelves (supports +Z/+X facing & openTop)
+  const addExplodedCabinet = (cx, yBot, cz, w, h, d, mat, baseStag, shelves = 0, opts = {}) => {
+    const faceDir = typeof opts === "string" ? opts : (opts.faceDir || "z");
+    const openTop = typeof opts === "object" && Boolean(opts.openTop);
+    const midY = yBot + h / 2;
+    if (faceDir === "x") {
+      // Back on -X wall, sides on -Z/+Z, open front facing +X
+      trackPart(addBox(root, T, h, d, mat, cx - w / 2 + T / 2, midY, cz), "corpus", [-0.34, 0.08, 0], baseStag);
+      trackPart(addBox(root, w - T, h, T, mat, cx + T / 2, midY, cz - d / 2 + T / 2), "corpus", [0.08, 0.05, -0.36], baseStag + 0.03, [0, 0.06, 0]);
+      trackPart(addBox(root, w - T, h, T, mat, cx + T / 2, midY, cz + d / 2 - T / 2), "corpus", [0.08, 0.05, 0.36], baseStag + 0.06, [0, -0.06, 0]);
+      trackPart(addBox(root, w - T, T, d - T * 2, mat, cx + T / 2, yBot + T / 2, cz), "corpus", [0.06, -0.22, 0], baseStag + 0.01);
+      trackPart(addBox(root, w - T, T, d - T * 2, mat, cx + T / 2, yBot + h - T / 2, cz), "corpus", [0.04, 0.30, 0], baseStag + 0.08);
+    } else {
+      trackPart(addBox(root, w, h, T, mat, cx, midY, cz - d / 2 + T / 2), "corpus", [0, 0.08, -0.34], baseStag);
+      trackPart(addBox(root, T, h, d - T, mat, cx - w / 2 + T / 2, midY, cz + T / 2), "corpus", [-0.36, 0.05, 0.08], baseStag + 0.03, [0, -0.06, 0]);
+      trackPart(addBox(root, T, h, d - T, mat, cx + w / 2 - T / 2, midY, cz + T / 2), "corpus", [0.36, 0.05, 0.08], baseStag + 0.06, [0, 0.06, 0]);
+      trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + T / 2, cz + T / 2), "corpus", [0, -0.22, 0.06], baseStag + 0.01);
+      if (openTop) {
+        // Two slim front/back stretchers so an undermount hollow sink basin sits unobstructed
+        const stD = 0.06;
+        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz - d / 2 + T + stD / 2), "corpus", [0, 0.30, -0.14], baseStag + 0.08);
+        trackPart(addBox(root, w - T * 2, T, stD, mat, cx, yBot + h - T / 2, cz + d / 2 - stD / 2), "corpus", [0, 0.30, 0.14], baseStag + 0.09);
+      } else {
+        trackPart(addBox(root, w - T * 2, T, d - T, mat, cx, yBot + h - T / 2, cz + T / 2), "corpus", [0, 0.30, 0.04], baseStag + 0.08);
+      }
+    }
+    const ys = Array.isArray(shelves)
+      ? shelves
+      : Array.from({ length: shelves }, (_, i) => yBot + (h / (shelves + 1)) * (i + 1));
+    ys.forEach((sy, idx) => {
+      if (faceDir === "x") {
+        trackPart(addBox(root, w - 0.05, T, d - T * 2 - 0.004, mat, cx - 0.005, sy, cz), "hardware", [0.28, 0.06, 0], baseStag + 0.08 + (idx + 1) * 0.04);
+      } else {
+        trackPart(addBox(root, w - T * 2 - 0.004, T, d - 0.05, mat, cx, sy, cz - 0.005), "hardware", [0, 0.06, 0.28], baseStag + 0.08 + (idx + 1) * 0.04);
+      }
+    });
+  };
 
-  const contact = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(5.2, 4.4)), materials.contactShadow);
-  contact.rotation.x = -Math.PI / 2;
-  contact.position.set(0.0, 0.001, -0.05);
+  const helpers = { addBox, addRound, addAoStrip, trackPart, regGeo };
+
+  // --- Ground shadow plane + baked soft L-shaped contact shadow ---
+  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.26 });
+  const floor = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(11, 11)), shadowMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true;
+  root.add(floor);
+  const contact = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(5.3, 4.5)), materials.contactShadow);
+  contact.rotation.x = -Math.PI / 2; contact.position.set(0.0, 0.001, -0.05);
   root.add(contact);
 
-  // --- Architectural cutaway L-wall frame (non-overlapping joins, zero Z-fighting) ---
+  // --- Architectural cutaway L-wall shell (non-overlapping joins) ---
   const wallG = new THREE.Group();
   addBox(wallG, 3.16, 2.28, 0.06, materials.wallShell, 0.04, 1.14, -1.01);
   addBox(wallG, 0.06, 2.28, 1.94, materials.wallShell, -1.51, 1.14, -0.01);
   addBox(wallG, 3.16, 0.05, 0.36, materials.wallShell, 0.04, 2.305, -0.86);
   addBox(wallG, 0.60, 0.05, 1.24, materials.wallShell, -1.24, 2.305, 0.34);
-  root.add(trackPart(wallG, "corpus", [0, -0.22, -0.32], 0.0));
+  root.add(trackPart(wallG, "corpus", [0, -0.18, -0.28], 0.0));
 
-  // --- Recessed plinths ---
-  const plinthG = new THREE.Group();
-  addBox(plinthG, 0.54, 0.12, 1.80, materials.facade, -1.17, 0.06, 0.0);
-  addBox(plinthG, 2.40, 0.12, 0.54, materials.facade, 0.32, 0.06, -0.67);
-  root.add(trackPart(plinthG, "corpus", [0, -0.24, 0], 0.02));
+  // --- Visible adjustable black plinth legs (assemble FIRST in corpus!) ---
+  const legGeo = regGeo(new THREE.CylinderGeometry(0.020, 0.022, 0.12, 12));
+  const footGeo = regGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.010, 12));
+  [
+    [-0.95, 0.84], [-0.95, 0.38], [-0.95, -0.22], [-1.38, 0.84],
+    [-0.80, -0.46], [-0.14, -0.46], [0.42, -0.46], [1.06, -0.46], [1.48, -0.46]
+  ].forEach(([lx, lz], i) => {
+    const lg = new THREE.Group();
+    lg.position.set(lx, 0.06, lz);
+    lg.add(new THREE.Mesh(legGeo, materials.darkMetal));
+    const ft = new THREE.Mesh(footGeo, materials.darkMetal); ft.position.y = -0.055; lg.add(ft);
+    root.add(trackPart(lg, "corpus", [0, -0.24, 0], i * 0.012));
+  });
+  // Recessed plinth fascia snaps in front of legs during fronts phase
+  trackPart(addBox(root, 0.018, 0.118, 1.33, materials.facade, -0.92, 0.06, 0.254), "fronts", [0.28, -0.04, 0], 0.02);
+  trackPart(addBox(root, 2.48, 0.118, 0.018, materials.facade, 0.32, 0.06, -0.42), "fronts", [0, -0.04, 0.28], 0.04);
 
-  // --- Left wing: Tall fridge column (z: 0.32..0.92) + matching end panel & oven/microwave tower ---
-  const fridgeBox = addBox(root, 0.6, 2.1, 0.6, materials.carcass, -1.18, 1.17, 0.62);
-  trackPart(fridgeBox, "corpus", [-0.55, 0.1, 0.22], 0.04);
+  // --- Left wing: Exploded tall fridge column & oven/microwave tower ---
+  addExplodedCabinet(-1.18, 0.12, 0.62, 0.60, 2.10, 0.60, materials.carcass, 0.02, 4, "x");
+  trackPart(addBox(root, 0.002, 2.09, 0.57, materials.shadowGap, -0.879, 1.17, 0.62, false), "fronts", [0, 0, 0], 0.4, null, true);
   trackPart(addRound(root, 0.60, 2.22, FT, materials.facade, -1.18, 1.11, 0.932), "fronts", [-0.25, 0, 0.32], 0.04);
-  [[0.125, 0.72], [0.85, 0.96], [1.815, 0.4]].forEach(([y, h], i) => {
-    trackPart(addRound(root, FT, h - G, 0.6 - G, materials.facade, -0.87, y + h / 2, 0.62), "fronts", [0.42, 0, 0.1], i * 0.08);
+  [[0.125, 0.72], [0.85, 0.96], [1.815, 0.40]].forEach(([y, h], i) => {
+    trackPart(addRound(root, FT, h - G, 0.60 - G, materials.facade, -0.868, y + h / 2, 0.62), "fronts", [0.42, 0, 0.1], i * 0.07, [0, 0.08, 0]);
   });
 
-  const ovenBox = addBox(root, 0.6, 2.1, 0.6, materials.carcass, -1.18, 1.17, 0.02);
-  trackPart(ovenBox, "corpus", [-0.48, 0.12, 0.05], 0.08);
-  [[0.125, 0.27], [0.4, 0.25], [1.66, 0.555]].forEach(([y, h], i) => {
-    trackPart(addRound(root, FT, h - G, 0.6 - G, materials.facade, -0.87, y + h / 2, 0.02), "fronts", [0.42, 0, 0], 0.06 + i * 0.08);
+  addExplodedCabinet(-1.18, 0.12, 0.02, 0.60, 2.10, 0.60, materials.carcass, 0.06, [0.645, 1.242, 1.645], "x");
+  trackPart(addBox(root, 0.002, 2.09, 0.57, materials.shadowGap, -0.879, 1.17, 0.02, false), "fronts", [0, 0, 0], 0.4, null, true);
+  [[0.125, 0.27], [0.40, 0.238], [1.655, 0.56]].forEach(([y, h], i) => {
+    trackPart(addRound(root, FT, h - G, 0.60 - G, materials.facade, -0.868, y + h / 2, 0.02), "fronts", [0.42, 0, 0], 0.06 + i * 0.07);
   });
-  // Oven & microwave dark reflective glass appliances
-  const appG = new THREE.Group();
-  addRound(appG, 0.026, 0.56, 0.585, materials.ovenGlass, -0.868, 0.94, 0.02);
-  addBox(appG, 0.024, 0.018, 0.46, materials.darkMetal, -0.848, 1.16, 0.02);
-  addBox(appG, 0.008, 0.012, 0.09, materials.led, -0.852, 1.2, 0.02, false);
-  addRound(appG, 0.026, 0.37, 0.585, materials.ovenGlass, -0.868, 1.44, 0.02);
-  addBox(appG, 0.02, 0.014, 0.42, materials.darkMetal, -0.85, 1.29, 0.02);
-  root.add(trackPart(appG, "hardware", [0.55, 0, 0], 0.12));
+  root.add(trackPart(buildOvenAndMicro(THREE, materials, helpers), "hardware", [0.52, 0, 0], 0.14));
 
-  // Corner left walnut return (z: -0.98..-0.28; flush L-join, no gap or drawer intersection)
-  trackPart(addBox(root, 0.60, 0.74, 0.70, materials.carcass, -1.18, 0.49, -0.63), "corpus", [-0.35, -0.1, -0.25], 0.06);
+  // Continuous vertical dark bronze Gola channel between fridge & oven towers
+  trackPart(addBox(root, 0.016, 2.09, 0.014, materials.bronze, -0.876, 1.17, 0.32), "hardware", [0.22, 0, 0], 0.18);
+
+  // Corner left walnut return (flush L-join)
+  addExplodedCabinet(-1.18, 0.12, -0.63, 0.60, 0.74, 0.70, materials.carcass, 0.08, 0, "x");
   trackPart(addRound(root, FT, 0.71, 0.09, materials.wood, -0.892, 0.482, -0.328), "fronts", [0.28, 0, 0], 0.12);
   const cornerUpG = new THREE.Group();
   addBox(cornerUpG, 0.60, 0.74, 0.36, materials.wood, -1.18, 1.85, -0.80);
   addBox(cornerUpG, 0.36, 0.74, 0.34, materials.wood, -1.30, 1.85, -0.45);
   root.add(trackPart(cornerUpG, "fronts", [-0.24, 0.32, 0], 0.2));
 
-  // --- Back run showcase hardware modules (3-drawer + hinged door with rails & hinges) ---
-  const hw = buildHardwareModules(THREE, materials, addBox, addRound, trackPart, regGeo);
+  // --- Back run showcase hardware modules (3-drawer + cutlery tray + hinged door) ---
+  const hw = buildHardwareModules(THREE, materials, helpers);
   root.add(hw.group);
 
-  // --- Sink base (x: 0.46..1.10) & walnut end base (x: 1.10..1.56) ---
-  trackPart(addBox(root, 1.1, 0.74, 0.6, materials.carcass, 1.01, 0.49, -0.68), "corpus", [0.48, -0.05, -0.18], 0.14);
-  trackPart(addRound(root, 0.64 - G, 0.708, FT, materials.facade, 0.78, 0.482, -0.368), "fronts", [0, 0, 0.44], 0.26);
-  trackPart(addBox(root, 0.63, 0.009, 0.012, materials.bronze, 0.78, 0.842, -0.371), "fronts", [0, 0, 0.44], 0.26);
-  trackPart(addRound(root, 0.46 - G, 0.715, FT, materials.wood, 1.33, 0.485, -0.368), "fronts", [0.22, 0, 0.42], 0.32);
+  // --- Sink base (x: 0.46..1.10, openTop for hollow sink) & walnut end base (x: 1.10..1.56) ---
+  addExplodedCabinet(0.78, 0.12, -0.68, 0.64, 0.74, 0.60, materials.carcass, 0.12, 0, { openTop: true });
+  trackPart(addBox(root, 0.632, 0.712, 0.002, materials.shadowGap, 0.78, 0.482, -0.378, false), "fronts", [0, 0, 0], 0.45, null, true);
+  trackPart(addRound(root, 0.64 - G, 0.708, FT, materials.facade, 0.78, 0.482, -0.366), "fronts", [0, 0, 0.44], 0.26, [0, -0.06, 0]);
+  trackPart(addBox(root, 0.63, 0.008, 0.012, materials.bronze, 0.78, 0.842, -0.369), "fronts", [0, 0, 0.44], 0.26);
+
+  addExplodedCabinet(1.33, 0.12, -0.68, 0.46, 0.74, 0.60, materials.carcass, 0.15, 1);
+  trackPart(addRound(root, 0.46 - G, 0.715, FT, materials.wood, 1.33, 0.485, -0.366), "fronts", [0.22, 0, 0.42], 0.32);
   trackPart(addRound(root, FT, 0.86, 0.60, materials.wood, 1.572, 0.43, -0.68), "fronts", [0.34, 0, 0], 0.28);
 
-  // --- Veined quartz countertop, backsplash, induction cooktop, sink & faucet ---
-  const topG = new THREE.Group();
-  addRound(topG, 2.46, 0.04, 0.62, materials.countertop, 0.35, 0.88, -0.67);
-  addRound(topG, 0.6, 0.04, 0.7, materials.countertop, -1.18, 0.88, -0.63);
-  addBox(topG, 3.04, 0.58, 0.018, materials.countertop, 0.05, 1.19, -0.97);
-  addBox(topG, 0.018, 0.58, 0.7, materials.countertop, -1.47, 1.19, -0.63);
-  // Induction cooktop
-  addRound(topG, 0.58, 0.008, 0.44, materials.ovenGlass, -0.49, 0.903, -0.66);
-  [[-0.63, -0.56, 0.075], [-0.63, -0.76, 0.09], [-0.35, -0.56, 0.09], [-0.35, -0.76, 0.065]].forEach(([bx, bz, br]) => {
-    const ring = new THREE.Mesh(regGeo(new THREE.RingGeometry(br, br + 0.006, 24)), materials.metal);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(bx, 0.909, bz);
-    topG.add(ring);
-  });
-  // Matte black sink + gooseneck faucet
-  addBox(topG, 0.52, 0.014, 0.38, materials.darkMetal, 0.78, 0.896, -0.66);
-  const stem = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.012, 0.015, 0.22, 12)), materials.darkMetal);
-  stem.position.set(0.84, 1.01, -0.88);
-  const arc = new THREE.Mesh(regGeo(new THREE.TorusGeometry(0.075, 0.011, 10, 20, Math.PI)), materials.darkMetal);
-  arc.rotation.y = Math.PI / 2;
-  arc.position.set(0.84, 1.12, -0.805);
-  topG.add(stem, arc);
-  root.add(trackPart(topG, "fronts", [0, 0.46, 0], 0.16));
+  // --- Countertop with true hollow sink, gooseneck faucet, backsplash, outlet & cooktop ---
+  root.add(trackPart(buildCountertopAndSink(THREE, materials, helpers), "fronts", [0, 0.42, 0], 0.14));
 
-  // --- Upper wall cabinets (x: -0.88 .. +0.56) ---
-  trackPart(addBox(root, 1.44, 0.74, 0.36, materials.carcass, -0.16, 1.85, -0.8), "corpus", [0, 0.45, -0.25], 0.16);
+  // --- Exploded upper wall cabinets (x: -0.88 .. +0.56) ---
+  addExplodedCabinet(-0.16, 1.48, -0.80, 1.44, 0.74, 0.36, materials.carcass, 0.14, 1);
+  trackPart(addBox(root, 1.43, 0.73, 0.002, materials.shadowGap, -0.16, 1.85, -0.618, false), "fronts", [0, 0, 0], 0.42, null, true);
   [-0.64, -0.16, 0.32].forEach((ux, i) => {
-    trackPart(addRound(root, 0.48 - G, 0.74 - G, FT, materials.facade, ux, 1.85, -0.61), "fronts", [0, 0.28, 0.26], 0.1 + i * 0.08);
+    trackPart(addRound(root, 0.48 - G, 0.74 - G, FT, materials.facade, ux, 1.85, -0.606), "fronts", [0, 0.28, 0.28], 0.1 + i * 0.08, [0.06, 0, 0]);
   });
 
-  // --- Backlit dark-framed glass display vitrine (x: +0.56 .. +1.56) ---
-  const vitG = new THREE.Group();
-  const vCx = 1.06;
-  addBox(vitG, 1.0, 0.74, 0.02, materials.wood, vCx, 1.85, -0.97);
-  addBox(vitG, 0.024, 0.74, 0.36, materials.wood, 0.572, 1.85, -0.8);
-  addBox(vitG, 0.024, 0.74, 0.36, materials.wood, 1.548, 1.85, -0.8);
-  addBox(vitG, 1.0, 0.024, 0.36, materials.wood, vCx, 2.208, -0.8);
-  addBox(vitG, 1.0, 0.024, 0.36, materials.wood, vCx, 1.492, -0.8);
-  [1.72, 1.96].forEach((sy) => addBox(vitG, 0.94, 0.014, 0.31, materials.darkMetal, vCx, sy, -0.8));
-  // Slim black aluminum frame & center mullion (butt-joined vertical bars, no Z-fighting)
-  addBox(vitG, 1.0, 0.022, 0.02, materials.darkMetal, vCx, 2.208, -0.61);
-  addBox(vitG, 1.0, 0.022, 0.02, materials.darkMetal, vCx, 1.492, -0.61);
-  [0.572, vCx, 1.548].forEach((fx) => addBox(vitG, 0.022, 0.694, 0.02, materials.darkMetal, fx, 1.85, -0.61));
-  // Ceramic cups & bowls inside (minimalist cylinders, strictly halal)
-  [[0.74, 1.77, 0.04, 0.06], [0.88, 1.76, 0.048, 0.045], [1.24, 1.77, 0.042, 0.06], [0.78, 2.01, 0.045, 0.065], [1.34, 2.0, 0.052, 0.05], [0.84, 1.54, 0.07, 0.04], [1.3, 1.54, 0.065, 0.04]].forEach(([cx, cy, r, h]) => {
-    const cup = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(r, r * 0.82, h, 16)), materials.ceramic);
-    cup.position.set(cx, cy, -0.78);
-    vitG.add(cup);
-  });
-  addBox(vitG, 0.94, 0.69, 0.008, materials.vitrineGlass, vCx, 1.85, -0.612, false);
-  // Warm 2700K LED strip inside vitrine + under-cabinet LED strip
-  addBox(vitG, 0.92, 0.01, 0.016, materials.led, vCx, 2.188, -0.74, false);
-  root.add(trackPart(vitG, "fronts", [0.45, 0.34, 0.16], 0.24));
+  // --- Backlit reeded-glass vitrine & living countertop props ---
+  const { vit, props } = buildVitrineAndProps(THREE, materials, helpers);
+  root.add(trackPart(vit, "fronts", [0.44, 0.32, 0.16], 0.24));
+  root.add(trackPart(props, "fronts", [0, 0.28, 0.12], 0.56));
 
-  const ledStrip = addBox(root, 2.94, 0.012, 0.022, materials.led, 0.08, 1.474, -0.88, false);
+  // --- Warm 2700K LED strips + 3 evenly balanced warm point lights ---
+  const ledStrip = addBox(root, 2.94, 0.010, 0.018, materials.led, 0.08, 1.474, -0.88, false);
   trackPart(ledStrip, "fronts", [0, 0.2, -0.15], 0.3);
-
-  const ledLightBack = new THREE.PointLight(0xffb964, 0, 2.6, 1.7);
-  ledLightBack.position.set(-0.2, 1.38, -0.74);
-  const ledLightVit = new THREE.PointLight(0xffbd6b, 0, 2.0, 1.6);
-  ledLightVit.position.set(1.06, 2.06, -0.76);
-  root.add(ledLightBack, ledLightVit);
+  const ledL = new THREE.PointLight(0xffb860, 0, 2.5, 1.8); ledL.position.set(-0.72, 1.38, -0.74);
+  const ledR = new THREE.PointLight(0xffb860, 0, 2.5, 1.8); ledR.position.set(0.45, 1.38, -0.74);
+  const ledV = new THREE.PointLight(0xffbe6a, 0, 1.9, 1.6); ledV.position.set(1.06, 2.04, -0.78);
+  root.add(ledL, ledR, ledV);
 
   return {
     root,
     applyState(evalState) {
-      for (const item of animated) {
-        const raw = evalState[item.phase];
-        const p = item.stagger > 0 ? clamp01((raw - item.stagger) / (1 - item.stagger)) : raw;
+      for (const it of animated) {
+        const raw = evalState[it.phase];
+        const p = it.stagger > 0 ? clamp01((raw - it.stagger) / (1 - it.stagger)) : raw;
         const inv = 1 - p;
-        item.obj.position.set(
-          item.rest.x + item.offset[0] * inv,
-          item.rest.y + item.offset[1] * inv,
-          item.rest.z + item.offset[2] * inv
-        );
-        item.obj.visible = item.phase === "corpus" || raw > 0.004;
+        it.obj.position.set(it.rest.x + it.offset[0] * inv, it.rest.y + it.offset[1] * inv, it.rest.z + it.offset[2] * inv);
+        if (it.rotOffset) {
+          it.obj.rotation.set(it.restRot.x + it.rotOffset[0] * inv, it.restRot.y + it.rotOffset[1] * inv, it.restRot.z + it.rotOffset[2] * inv);
+        }
+        it.obj.visible = it.phase === "corpus" || (it.popAtEnd ? evalState.frontsLinear > 0.68 && p > 0.96 : raw > 0.004);
       }
       hw.applyMotion(evalState);
-      materials.led.emissiveIntensity = evalState.ledGlow * 2.5;
-      ledLightBack.intensity = evalState.ledGlow * 1.9;
-      ledLightVit.intensity = evalState.ledGlow * 1.45;
+      materials.ao.opacity = evalState.aoFade;
+      materials.aoFront.opacity = evalState.aoFrontFade;
+      materials.led.emissiveIntensity = evalState.ledGlow * 2.6;
+      ledL.intensity = evalState.ledGlow * 1.35;
+      ledR.intensity = evalState.ledGlow * 1.25;
+      ledV.intensity = evalState.ledGlow * 1.55;
     },
     setThemeShadow(isDark) {
-      shadowMat.opacity = isDark ? 0.38 : 0.26;
+      shadowMat.opacity = isDark ? 0.40 : 0.28;
     },
     dispose() {
       geos.forEach((g) => g.dispose());

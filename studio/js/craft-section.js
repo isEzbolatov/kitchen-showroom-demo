@@ -207,7 +207,7 @@ function initCraft() {
         container: host,
         initialTheme: currentTheme,
         initialTone: currentTone,
-        durationMs: cfg.durationMs || 2800,
+        durationMs: cfg.durationMs || 3100,
         onPhaseChange: (id) => renderPhaseCopy(id),
         onProgress: (t, isBurst) => updateTabProgress(t, isBurst),
         onError: () => {
@@ -217,7 +217,7 @@ function initCraft() {
           if (hint) hint.hidden = true;
         }
       });
-      if (!created) return;
+      if (!created || sceneFailed) { if (created) created.dispose(); return; }
       scene = created;
       if (stage) stage.classList.add("is-webgl-ready");
       scene.setVisible(inView);

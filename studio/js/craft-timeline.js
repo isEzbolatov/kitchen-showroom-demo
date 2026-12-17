@@ -1,5 +1,5 @@
 export const PHASE_IDS = ["corpus", "hardware", "fronts", "softclose"];
-export const DEFAULT_DURATION_MS = 2800;
+export const DEFAULT_DURATION_MS = 3100;
 
 export function clamp01(v) {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
@@ -18,14 +18,9 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - x, 3);
 }
 
-function easeOutQuart(t) {
-  const x = clamp01(t);
-  return 1 - Math.pow(1 - x, 4);
-}
-
 function easeOutSoftBack(t) {
   const x = clamp01(t);
-  const c1 = 0.65;
+  const c1 = 0.55;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
@@ -44,33 +39,34 @@ export function lerpVec3(a, b, t) {
 }
 
 export const HERO_CAMERA_START = {
-  pos: [4.55, 3.25, 5.10],
-  target: [0.02, 1.14, -0.14]
+  pos: [4.45, 3.18, 4.96],
+  target: [0.02, 1.12, -0.14]
 };
 
 export const HERO_CAMERA_END = {
-  pos: [3.96, 2.86, 4.50],
-  target: [0.02, 1.12, -0.14]
+  pos: [3.88, 2.78, 4.38],
+  target: [0.02, 1.10, -0.14]
 };
 
 const PHASE_FOCUSES = {
   corpus: {
-    t: 0.22,
-    camera: { pos: [4.45, 3.18, 4.95], target: [0.0, 1.12, -0.16] }
+    t: 0.21,
+    camera: { pos: [4.38, 3.12, 4.86], target: [0.0, 1.12, -0.16] }
   },
   hardware: {
-    // Straight-on view into both the extended drawer rails & cup hinges while fronts are still at 0
+    // Straight-on close-up into 3-stage rails, screw plates, shelf pins & cup hinges (fronts still at 0)
     t: 0.35,
-    camera: { pos: [-0.06, 0.96, 1.78], target: [-0.18, 0.48, -0.56] }
+    camera: { pos: [-0.08, 0.94, 1.66], target: [-0.17, 0.49, -0.56] }
   },
   fronts: {
-    t: 0.68,
-    camera: { pos: [2.88, 2.15, 3.32], target: [-0.02, 1.02, -0.32] }
+    // Medium showcase showing open top drawer with cutlery organizer, open door, oven & reeded vitrine
+    t: 0.69,
+    camera: { pos: [2.25, 1.86, 2.68], target: [-0.08, 0.96, -0.34] }
   },
   softclose: {
-    // t=0.78 keeps drawer visibly ajar & door open to read soft-close catch
-    t: 0.78,
-    camera: { pos: [0.95, 1.02, 1.78], target: [-0.20, 0.56, -0.44] }
+    // Close-up angled into both open top drawer (cutlery tray) & open hinged door (shelves + cup hinges)
+    t: 0.735,
+    camera: { pos: [-0.42, 1.24, 1.58], target: [-0.14, 0.62, -0.34] }
   }
 };
 
@@ -90,14 +86,15 @@ export function evaluateAssembly(rawT) {
   const t = clamp01(rawT);
   const corpus = easeOutCubic(span(t, 0.0, 0.34));
   const hardware = easeOutCubic(span(t, 0.18, 0.50));
-  const fronts = span(t, 0.38, 0.72) === 0 ? 0 : easeOutSoftBack(span(t, 0.38, 0.72));
   const frontsLinear = span(t, 0.38, 0.72);
-  const softclose = easeOutQuart(span(t, 0.66, 1.0));
+  const fronts = frontsLinear === 0 ? 0 : easeOutSoftBack(frontsLinear);
+  const softclose = easeOutCubic(span(t, 0.70, 1.0));
 
-  // Drawer & hinged door start ajar once fronts arrive, then glide softly flush
-  const drawerOpen = (1 - softclose) * 0.34;
-  const doorAngle = (1 - softclose) * 0.78;
-  const ledGlow = smoothstep(0.62, 0.98, t);
+  const drawerOpen = (1 - softclose) * 0.36;
+  const doorAngle = (1 - softclose) * 1.55;
+  const ledGlow = smoothstep(0.56, 0.92, t);
+  const aoFade = smoothstep(0.50, 0.82, t);
+  const aoFrontFade = smoothstep(0.88, 0.99, t);
 
   const camT = easeOutCubic(t);
   return {
@@ -110,6 +107,8 @@ export function evaluateAssembly(rawT) {
     drawerOpen,
     doorAngle,
     ledGlow,
+    aoFade,
+    aoFrontFade,
     activePhaseId: getActivePhaseId(t),
     camera: {
       pos: lerpVec3(HERO_CAMERA_START.pos, HERO_CAMERA_END.pos, camT),

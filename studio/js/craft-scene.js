@@ -1,4 +1,4 @@
-import * as THREE from "./vendor/three.bundle.min.js";
+import * as THREE from "./vendor/three.bundle.min.js?v=3";
 import {
   DEFAULT_DURATION_MS,
   HERO_CAMERA_END,
@@ -6,9 +6,9 @@ import {
   evaluateAssembly,
   getPhaseFocus,
   stepDamp
-} from "./craft-timeline.js?v=2";
-import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=2";
-import { buildKitchenAssembly } from "./craft-kitchen.js?v=2";
+} from "./craft-timeline.js?v=3";
+import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=3";
+import { buildKitchenAssembly } from "./craft-kitchen.js?v=3";
 
 export function createCraftScene(opts) {
   const { container, initialTheme, initialTone, durationMs = DEFAULT_DURATION_MS, onPhaseChange, onProgress, onError } = opts;
@@ -60,13 +60,24 @@ export function createCraftScene(opts) {
   key.shadow.camera.right = d;
   key.shadow.camera.top = d;
   key.shadow.camera.bottom = -d;
-  key.shadow.bias = -0.0004;
+  key.shadow.bias = -0.0002;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 3;
   const rim = new THREE.DirectionalLight(isDark ? 0xd4b58f : 0xdde7f6, isDark ? 0.85 : 0.45);
   rim.position.set(-4.5, 3.8, -3.5);
   scene.add(hemi, key, rim);
 
-  const materials = createKitchenMaterials(THREE, initialTone && initialTone.hex, initialTone && initialTone.finish, isDark);
-  const kitchen = buildKitchenAssembly(THREE, materials);
+  let materials, kitchen;
+  try {
+    materials = createKitchenMaterials(THREE, initialTone && initialTone.hex, initialTone && initialTone.finish, isDark);
+    kitchen = buildKitchenAssembly(THREE, materials);
+  } catch (err) {
+    if (materials) materials.dispose();
+    if (envRT) envRT.dispose();
+    renderer.dispose();
+    if (onError) onError(err);
+    return null;
+  }
   kitchen.setThemeShadow(isDark);
   scene.add(kitchen.root);
 
@@ -257,7 +268,13 @@ export function createCraftScene(opts) {
       key.intensity = isDark ? 2.15 : 2.1;
       rim.color.setHex(isDark ? 0xd4b58f : 0xdde7f6);
       rim.intensity = isDark ? 0.85 : 0.45;
-      const nextEnv = createStudioEnv(THREE, renderer, isDark);
+      let nextEnv;
+      try {
+        nextEnv = createStudioEnv(THREE, renderer, isDark);
+      } catch (err) {
+        if (onError) onError(err);
+        return;
+      }
       scene.environment = nextEnv.texture;
       if (envRT) envRT.dispose();
       envRT = nextEnv;
