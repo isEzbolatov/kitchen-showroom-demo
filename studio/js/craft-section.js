@@ -20,7 +20,6 @@ function initCraft() {
   const video = $("craft-video");
   const hint = $("craft-drag-hint");
   const hintText = $("craft-drag-hint-text");
-  const pauseBtn = $("craft-pause-btn");
   const replayBtn = $("craft-replay-btn");
   const tabsHost = $("craft-tabs");
   const pTitle = $("craft-phase-title");
@@ -38,8 +37,7 @@ function initCraft() {
   let scene = null;
   let sceneLoading = false;
   let sceneFailed = false;
-  let paused = false;
-  let armed = true;
+  let hasPlayed = false;
   let inView = false;
   let pendingBurst = false;
   let pendingPhase = null;
@@ -50,16 +48,6 @@ function initCraft() {
     if (!poster) return;
     const src = currentTheme === "dark" ? (cfg.fallbackDark || cfg.fallbackLight) : (cfg.fallbackLight || cfg.fallbackDark);
     if (src) poster.src = src;
-  };
-
-  const setPauseIcon = (isPaused) => {
-    paused = isPaused;
-    if (!pauseBtn) return;
-    const ip = pauseBtn.querySelector(".icon-pause");
-    const il = pauseBtn.querySelector(".icon-play");
-    if (ip) ip.hidden = paused;
-    if (il) il.hidden = !paused;
-    pauseBtn.setAttribute("aria-label", paused ? "Продолжить сборку" : "Пауза сборки");
   };
 
   const updateTabProgress = (t, isBurst) => {
@@ -137,12 +125,11 @@ function initCraft() {
       btn.setAttribute("data-phase", ph.id);
       btn.textContent = ph.label || ph.id;
       btn.addEventListener("click", () => {
+        hasPlayed = true;
         renderPhaseCopy(ph.id);
-        setPauseIcon(false);
         if (hasVideo && video && typeof ph.videoTime === "number") {
           video.currentTime = ph.videoTime;
           video.pause();
-          setPauseIcon(true);
         } else if (scene) {
           pendingPhase = null;
           scene.focusPhase(ph.id, prefersReduced);
@@ -171,8 +158,7 @@ function initCraft() {
       video.setAttribute("data-src", src);
       video.src = src;
       video.load();
-      if (inView && !paused && !prefersReduced) video.play().catch(() => {});
-      else setPauseIcon(true);
+      if (inView && !hasPlayed && !prefersReduced) { hasPlayed = true; video.play().catch(() => {}); }
     }
   };
 
@@ -188,13 +174,14 @@ function initCraft() {
 
   const triggerBurst = (force = false) => {
     if (prefersReduced && !force) return;
-    setPauseIcon(false);
     if (hasVideo && video) {
+      hasPlayed = true;
       video.currentTime = 0;
       video.play().catch(() => {});
       return;
     }
     if (scene) {
+      hasPlayed = true;
       scene.playBurst(true);
     } else if (!sceneFailed) {
       pendingBurst = true;
@@ -238,6 +225,7 @@ function initCraft() {
         updateTabProgress(1, false);
       } else if (pendingBurst && inView) {
         pendingBurst = false;
+        hasPlayed = true;
         scene.playBurst(true);
       }
     } catch (_) {
@@ -248,19 +236,7 @@ function initCraft() {
     }
   };
 
-  if (replayBtn) replayBtn.addEventListener("click", () => { armed = false; triggerBurst(true); });
-  if (pauseBtn) {
-    pauseBtn.addEventListener("click", () => {
-      const next = !paused;
-      setPauseIcon(next);
-      if (hasVideo && video) {
-        if (next) video.pause();
-        else video.play().catch(() => {});
-      } else if (scene) {
-        scene.setPaused(next);
-      }
-    });
-  }
+  if (replayBtn) replayBtn.addEventListener("click", () => { triggerBurst(true); });
 
   document.addEventListener("showroom:tone", (e) => {
     const d = e.detail;
@@ -290,11 +266,9 @@ function initCraft() {
       const r = last ? last.intersectionRatio : 0;
       inView = r > 0;
       if (scene) scene.setVisible(inView);
-      if (r >= 0.25 && armed) {
-        armed = false;
+      if (r >= 0.25 && !hasPlayed) {
         triggerBurst();
       } else if (r === 0) {
-        armed = true;
         pendingBurst = false;
         if (hasVideo && video) video.pause();
       }
