@@ -6,9 +6,9 @@ import {
   evaluateAssembly,
   getPhaseFocus,
   stepDamp
-} from "./craft-timeline.js";
-import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js";
-import { buildKitchenAssembly } from "./craft-kitchen.js";
+} from "./craft-timeline.js?v=2";
+import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=2";
+import { buildKitchenAssembly } from "./craft-kitchen.js?v=2";
 
 export function createCraftScene(opts) {
   const { container, initialTheme, initialTone, durationMs = DEFAULT_DURATION_MS, onPhaseChange, onProgress, onError } = opts;
@@ -25,7 +25,7 @@ export function createCraftScene(opts) {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isDark ? 1.12 : 1.04;
+  renderer.toneMappingExposure = isDark ? 1.08 : 0.88;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2));
@@ -47,9 +47,9 @@ export function createCraftScene(opts) {
   camera.position.set(...HERO_CAMERA_END.pos);
   const lookAt = new THREE.Vector3(...HERO_CAMERA_END.target);
 
-  const hemi = new THREE.HemisphereLight(isDark ? 0xd9d2c8 : 0xffffff, isDark ? 0x201d1a : 0xd8cfc2, isDark ? 0.75 : 1.05);
-  const key = new THREE.DirectionalLight(0xfff4e4, isDark ? 2.1 : 1.9);
-  key.position.set(4.5, 6.8, 5.2);
+  const hemi = new THREE.HemisphereLight(isDark ? 0xd9d2c8 : 0xfffdf8, isDark ? 0x1a1714 : 0xb5aa9a, isDark ? 0.62 : 0.56);
+  const key = new THREE.DirectionalLight(0xfff1dc, isDark ? 2.15 : 2.1);
+  key.position.set(2.4, 6.4, 5.6);
   key.castShadow = true;
   const mapSz = isCoarse ? 1024 : 2048;
   key.shadow.mapSize.set(mapSz, mapSz);
@@ -61,7 +61,7 @@ export function createCraftScene(opts) {
   key.shadow.camera.top = d;
   key.shadow.camera.bottom = -d;
   key.shadow.bias = -0.0004;
-  const rim = new THREE.DirectionalLight(isDark ? 0xd4b58f : 0xe9f0fa, isDark ? 0.9 : 0.65);
+  const rim = new THREE.DirectionalLight(isDark ? 0xd4b58f : 0xdde7f6, isDark ? 0.85 : 0.45);
   rim.position.set(-4.5, 3.8, -3.5);
   scene.add(hemi, key, rim);
 
@@ -136,13 +136,13 @@ export function createCraftScene(opts) {
       desiredTarget = ev.camera.target;
       if (curT >= 1) mode = "idle";
     } else if (mode === "phase" && !paused) {
-      curT = stepDamp(curT, targetT, 6.5, dt);
+      curT = stepDamp(curT, targetT, 11.5, dt);
       if (Math.abs(curT - targetT) < 0.001) { curT = targetT; mode = "idle"; }
     }
 
     for (let i = 0; i < 3; i++) {
-      camPos[i] = stepDamp(camPos[i], desiredPos[i], 5.5, dt);
-      camTarget[i] = stepDamp(camTarget[i], desiredTarget[i], 5.5, dt);
+      camPos[i] = stepDamp(camPos[i], desiredPos[i], 7.8, dt);
+      camTarget[i] = stepDamp(camTarget[i], desiredTarget[i], 7.8, dt);
     }
     curYaw = stepDamp(curYaw, dragYaw, 8, dt);
     curPitch = stepDamp(curPitch, dragPitch, 8, dt);
@@ -250,13 +250,13 @@ export function createCraftScene(opts) {
     setTheme(theme) {
       if (disposed) return;
       isDark = theme === "dark";
-      renderer.toneMappingExposure = isDark ? 1.12 : 1.04;
-      hemi.color.setHex(isDark ? 0xd9d2c8 : 0xffffff);
-      hemi.groundColor.setHex(isDark ? 0x201d1a : 0xd8cfc2);
-      hemi.intensity = isDark ? 0.75 : 1.05;
-      key.intensity = isDark ? 2.1 : 1.9;
-      rim.color.setHex(isDark ? 0xd4b58f : 0xe9f0fa);
-      rim.intensity = isDark ? 0.9 : 0.65;
+      renderer.toneMappingExposure = isDark ? 1.08 : 0.88;
+      hemi.color.setHex(isDark ? 0xd9d2c8 : 0xfffdf8);
+      hemi.groundColor.setHex(isDark ? 0x1a1714 : 0xb5aa9a);
+      hemi.intensity = isDark ? 0.62 : 0.56;
+      key.intensity = isDark ? 2.15 : 2.1;
+      rim.color.setHex(isDark ? 0xd4b58f : 0xdde7f6);
+      rim.intensity = isDark ? 0.85 : 0.45;
       const nextEnv = createStudioEnv(THREE, renderer, isDark);
       scene.environment = nextEnv.texture;
       if (envRT) envRT.dispose();

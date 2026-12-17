@@ -48,11 +48,11 @@ function makeQuartzTexture(THREE) {
   ctx.fillStyle = "#F2EDE5";
   ctx.fillRect(0, 0, 512, 512);
   const veins = [
-    [0, 120, 180, 190, 340, 90, 512, 210, 2.6, 0.22],
-    [0, 340, 160, 290, 310, 410, 512, 330, 3.2, 0.18],
-    [60, 0, 190, 180, 260, 360, 420, 512, 1.5, 0.14],
-    [220, 0, 290, 150, 410, 250, 512, 420, 1.8, 0.12],
-    [0, 240, 140, 260, 280, 210, 512, 270, 1.1, 0.16]
+    [0, 120, 180, 190, 340, 90, 512, 210, 2.8, 0.36],
+    [0, 340, 160, 290, 310, 410, 512, 330, 3.4, 0.30],
+    [60, 0, 190, 180, 260, 360, 420, 512, 1.8, 0.24],
+    [220, 0, 290, 150, 410, 250, 512, 420, 2.0, 0.22],
+    [0, 240, 140, 260, 280, 210, 512, 270, 1.4, 0.26]
   ];
   for (const [x0, y0, x1, y1, x2, y2, x3, y3, lw, a] of veins) {
     ctx.strokeStyle = `rgba(148,136,120,${a})`;
@@ -144,35 +144,43 @@ export function createKitchenMaterials(THREE, toneHex, finish, isDark) {
   const facadeWoodCache = new Map();
   const textures = [walnutMap, quartzMap, satinRough, shadowMap];
 
+  const envI = isDark ? 0.85 : 0.48;
   const facade = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(toneHex || "#D6CEC2"),
-    roughness: 0.68,
+    roughness: 0.72,
     roughnessMap: satinRough,
     metalness: 0.02,
-    clearcoat: 0.06,
-    clearcoatRoughness: 0.72
+    clearcoat: 0.05,
+    clearcoatRoughness: 0.72,
+    envMapIntensity: envI
   });
 
   const materials = {
     THREE,
     facade,
-    carcass: new THREE.MeshStandardMaterial({ color: 0xf4f0e9, roughness: 0.74, metalness: 0.02 }),
-    wallShell: new THREE.MeshStandardMaterial({ color: isDark ? 0x201e1c : 0xe5dfd5, roughness: 0.88, metalness: 0.02 }),
-    wood: new THREE.MeshStandardMaterial({ map: walnutMap, roughness: 0.56, metalness: 0.04 }),
-    countertop: new THREE.MeshPhysicalMaterial({ map: quartzMap, roughness: 0.24, metalness: 0.02, clearcoat: 0.28, clearcoatRoughness: 0.22 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0xc2c5ca, roughness: 0.28, metalness: 0.88 }),
-    darkMetal: new THREE.MeshStandardMaterial({ color: 0x252423, roughness: 0.36, metalness: 0.76 }),
-    bronze: new THREE.MeshStandardMaterial({ color: 0x8f6b46, roughness: 0.34, metalness: 0.82 }),
-    ovenGlass: new THREE.MeshPhysicalMaterial({ color: 0x101113, roughness: 0.08, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.08 }),
+    carcass: new THREE.MeshStandardMaterial({ color: isDark ? 0xe8e2d8 : 0xddd6ca, roughness: 0.78, metalness: 0.02, envMapIntensity: envI }),
+    wallShell: new THREE.MeshStandardMaterial({ color: isDark ? 0x1d1b19 : 0xc9c0b2, roughness: 0.88, metalness: 0.02, envMapIntensity: envI }),
+    wood: new THREE.MeshStandardMaterial({ map: walnutMap, roughness: 0.54, metalness: 0.04, envMapIntensity: envI }),
+    countertop: new THREE.MeshPhysicalMaterial({ map: quartzMap, roughness: 0.26, metalness: 0.02, clearcoat: 0.26, clearcoatRoughness: 0.24, envMapIntensity: envI }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xbec2c8, roughness: 0.24, metalness: 0.90, envMapIntensity: 1.25 }),
+    darkMetal: new THREE.MeshStandardMaterial({ color: 0x201f1e, roughness: 0.34, metalness: 0.78, envMapIntensity: 1.15 }),
+    bronze: new THREE.MeshStandardMaterial({ color: 0x8f6b46, roughness: 0.32, metalness: 0.84, envMapIntensity: 1.2 }),
+    seamLine: new THREE.LineBasicMaterial({ color: isDark ? 0x0b0a09 : 0x3b342c, transparent: true, opacity: isDark ? 0.42 : 0.20 }),
+    ovenGlass: new THREE.MeshPhysicalMaterial({ color: 0x0f1012, roughness: 0.08, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.08 }),
     vitrineGlass: new THREE.MeshPhysicalMaterial({ color: 0x1d1b18, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.34, depthWrite: false }),
-    ceramic: new THREE.MeshStandardMaterial({ color: 0xe8e2d8, roughness: 0.38, metalness: 0.02 }),
-    led: new THREE.MeshStandardMaterial({ color: 0xfff0d4, emissive: new THREE.Color(0xffbe6b), emissiveIntensity: 0, roughness: 0.2, toneMapped: false }),
-    contactShadow: new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: isDark ? 0.58 : 0.42, depthWrite: false }),
+    ceramic: new THREE.MeshStandardMaterial({ color: 0xe8e2d8, roughness: 0.38, metalness: 0.02, envMapIntensity: envI }),
+    led: new THREE.MeshStandardMaterial({ color: 0xfff0d4, emissive: new THREE.Color(0xffb85c), emissiveIntensity: 0, roughness: 0.2, toneMapped: false }),
+    contactShadow: new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: isDark ? 0.68 : 0.60, depthWrite: false }),
     _satinRough: satinRough,
     _facadeWoodCache: facadeWoodCache,
     setTheme(dark) {
-      materials.wallShell.color.setHex(dark ? 0x201e1c : 0xe5dfd5);
-      materials.contactShadow.opacity = dark ? 0.62 : 0.42;
+      const ei = dark ? 0.85 : 0.48;
+      [materials.facade, materials.carcass, materials.wallShell, materials.wood, materials.countertop, materials.ceramic].forEach((m) => { m.envMapIntensity = ei; });
+      materials.carcass.color.setHex(dark ? 0xe8e2d8 : 0xddd6ca);
+      materials.wallShell.color.setHex(dark ? 0x1d1b19 : 0xc9c0b2);
+      materials.seamLine.color.setHex(dark ? 0x0b0a09 : 0x3b342c);
+      materials.seamLine.opacity = dark ? 0.42 : 0.20;
+      materials.contactShadow.opacity = dark ? 0.68 : 0.60;
     },
     dispose() {
       textures.forEach((t) => t.dispose());

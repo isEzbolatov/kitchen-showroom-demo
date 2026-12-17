@@ -44,33 +44,33 @@ export function lerpVec3(a, b, t) {
 }
 
 export const HERO_CAMERA_START = {
-  pos: [3.85, 2.85, 4.35],
-  target: [0.02, 1.06, -0.14]
+  pos: [4.55, 3.25, 5.10],
+  target: [0.02, 1.14, -0.14]
 };
 
 export const HERO_CAMERA_END = {
-  pos: [3.28, 2.46, 3.74],
-  target: [0.02, 1.02, -0.14]
+  pos: [3.96, 2.86, 4.50],
+  target: [0.02, 1.12, -0.14]
 };
 
 const PHASE_FOCUSES = {
   corpus: {
     t: 0.22,
-    camera: { pos: [3.75, 2.82, 4.18], target: [0.0, 1.04, -0.16] }
+    camera: { pos: [4.45, 3.18, 4.95], target: [0.0, 1.12, -0.16] }
   },
   hardware: {
     // Straight-on view into both the extended drawer rails & cup hinges while fronts are still at 0
-    t: 0.36,
-    camera: { pos: [-0.14, 0.88, 1.48], target: [-0.18, 0.49, -0.60] }
+    t: 0.35,
+    camera: { pos: [-0.06, 0.96, 1.78], target: [-0.18, 0.48, -0.56] }
   },
   fronts: {
     t: 0.68,
-    camera: { pos: [2.42, 1.88, 2.86], target: [-0.04, 0.96, -0.34] }
+    camera: { pos: [2.88, 2.15, 3.32], target: [-0.02, 1.02, -0.32] }
   },
   softclose: {
-    // t=0.78 keeps drawer visibly ~5 cm ajar & door ~10 deg open to read soft-close catch
+    // t=0.78 keeps drawer visibly ajar & door open to read soft-close catch
     t: 0.78,
-    camera: { pos: [0.85, 0.98, 1.62], target: [-0.22, 0.58, -0.44] }
+    camera: { pos: [0.95, 1.02, 1.78], target: [-0.20, 0.56, -0.44] }
   }
 };
 

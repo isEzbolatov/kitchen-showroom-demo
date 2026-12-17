@@ -17,11 +17,16 @@
   position: relative;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-lg);
-  background: var(--bg-titanium);
+  background: radial-gradient(ellipse at 50% 42%, #1d1b19 0%, #11100f 100%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--shadow-glass);
   overflow: hidden;
   overflow: clip;
+  scroll-margin-top: 88px;
+}
+
+[data-theme="light"] .craft-stage {
+  background: radial-gradient(ellipse at 50% 42%, #f4efe8 0%, #e5ddd0 100%);
 }
 
 .craft-stage::after {
@@ -199,11 +204,11 @@
   left: 0;
   right: 0;
   bottom: -2px;
-  height: 2px;
+  height: 2.5px;
   background: var(--champagne);
   transform: scaleX(var(--tab-progress, 0));
   transform-origin: left center;
-  transition: transform 160ms var(--ease-out);
+  transition: transform 140ms var(--ease-out);
 }
 
 .craft-tab:hover,
@@ -317,7 +322,7 @@
 
 @media (max-width: 720px) {
   .craft-section {
-    padding: 56px 0;
+    padding: 84px 0 56px;
   }
 
   .craft-stage {

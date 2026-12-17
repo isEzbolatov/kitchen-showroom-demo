@@ -155,6 +155,7 @@ function initCraft() {
 
   updatePoster();
   renderPhaseCopy(activePhaseId);
+  updateTabProgress(1, false);
 
   const syncVideoTheme = () => {
     if (!hasVideo || !video) return;

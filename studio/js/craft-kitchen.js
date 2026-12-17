@@ -1,5 +1,5 @@
 import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js";
-import { clamp01 } from "./craft-timeline.js";
+import { clamp01 } from "./craft-timeline.js?v=2";
 import { buildHardwareModules } from "./craft-hardware.js";
 
 const G = 0.005;
@@ -23,10 +23,16 @@ export function buildKitchenAssembly(THREE, materials) {
 
   const addRound = (parent, w, h, d, mat, x, y, z) => {
     const r = Math.min(0.0035, Math.min(w, h, d) * 0.25);
-    const m = new THREE.Mesh(regGeo(new RoundedBoxGeometry(w, h, d, 2, r)), mat);
+    const geo = regGeo(new RoundedBoxGeometry(w, h, d, 2, r));
+    const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;
+    // Subtle hairline outline keeps every facade seam razor-sharp in light mode
+    if (mat === materials.facade || mat === materials.wood || mat === materials.countertop) {
+      const eGeo = regGeo(new THREE.EdgesGeometry(regGeo(new THREE.BoxGeometry(w + 0.0008, h + 0.0008, d + 0.0008))));
+      m.add(new THREE.LineSegments(eGeo, materials.seamLine));
+    }
     parent.add(m);
     return m;
   };
@@ -63,9 +69,10 @@ export function buildKitchenAssembly(THREE, materials) {
   addBox(plinthG, 2.40, 0.12, 0.54, materials.facade, 0.32, 0.06, -0.67);
   root.add(trackPart(plinthG, "corpus", [0, -0.24, 0], 0.02));
 
-  // --- Left wing: Tall fridge column (z: 0.32..0.92) & oven/microwave tower (z: -0.28..0.32) ---
+  // --- Left wing: Tall fridge column (z: 0.32..0.92) + matching end panel & oven/microwave tower ---
   const fridgeBox = addBox(root, 0.6, 2.1, 0.6, materials.carcass, -1.18, 1.17, 0.62);
   trackPart(fridgeBox, "corpus", [-0.55, 0.1, 0.22], 0.04);
+  trackPart(addRound(root, 0.60, 2.22, FT, materials.facade, -1.18, 1.11, 0.932), "fronts", [-0.25, 0, 0.32], 0.04);
   [[0.125, 0.72], [0.85, 0.96], [1.815, 0.4]].forEach(([y, h], i) => {
     trackPart(addRound(root, FT, h - G, 0.6 - G, materials.facade, -0.87, y + h / 2, 0.62), "fronts", [0.42, 0, 0.1], i * 0.08);
   });
@@ -101,6 +108,7 @@ export function buildKitchenAssembly(THREE, materials) {
   trackPart(addRound(root, 0.64 - G, 0.708, FT, materials.facade, 0.78, 0.482, -0.368), "fronts", [0, 0, 0.44], 0.26);
   trackPart(addBox(root, 0.63, 0.009, 0.012, materials.bronze, 0.78, 0.842, -0.371), "fronts", [0, 0, 0.44], 0.26);
   trackPart(addRound(root, 0.46 - G, 0.715, FT, materials.wood, 1.33, 0.485, -0.368), "fronts", [0.22, 0, 0.42], 0.32);
+  trackPart(addRound(root, FT, 0.86, 0.60, materials.wood, 1.572, 0.43, -0.68), "fronts", [0.34, 0, 0], 0.28);
 
   // --- Veined quartz countertop, backsplash, induction cooktop, sink & faucet ---
   const topG = new THREE.Group();
@@ -180,12 +188,12 @@ export function buildKitchenAssembly(THREE, materials) {
         item.obj.visible = item.phase === "corpus" || raw > 0.004;
       }
       hw.applyMotion(evalState);
-      materials.led.emissiveIntensity = evalState.ledGlow * 2.2;
-      ledLightBack.intensity = evalState.ledGlow * 1.15;
-      ledLightVit.intensity = evalState.ledGlow * 0.95;
+      materials.led.emissiveIntensity = evalState.ledGlow * 2.5;
+      ledLightBack.intensity = evalState.ledGlow * 1.9;
+      ledLightVit.intensity = evalState.ledGlow * 1.45;
     },
     setThemeShadow(isDark) {
-      shadowMat.opacity = isDark ? 0.34 : 0.16;
+      shadowMat.opacity = isDark ? 0.38 : 0.26;
     },
     dispose() {
       geos.forEach((g) => g.dispose());

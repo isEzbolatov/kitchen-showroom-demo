@@ -106,7 +106,7 @@ window.SHOWROOM_DEFAULTS = {
     {
       id: "placeholder-kitchen-1",
       src: "assets/placeholders/kitchen-neutral-1.jpg",
-      thumb: "assets/placeholders/kitchen-neutral-1.jpg",
+      thumb: "assets/placeholders/thumb-neutral-1.jpg",
       width: 900,
       height: 1200,
       alt: "Угловая кухня в матовом кашемире с тёплой подсветкой рабочей зоны",
@@ -116,7 +116,7 @@ window.SHOWROOM_DEFAULTS = {
     {
       id: "placeholder-kitchen-2",
       src: "assets/placeholders/kitchen-neutral-2.jpg",
-      thumb: "assets/placeholders/kitchen-neutral-2.jpg",
+      thumb: "assets/placeholders/thumb-neutral-2.jpg",
       width: 900,
       height: 1200,
       alt: "Светлая прямая кухня с колонной под встроенную духовку",
@@ -126,7 +126,7 @@ window.SHOWROOM_DEFAULTS = {
     {
       id: "placeholder-wardrobe-1",
       src: "assets/placeholders/wardrobe-neutral-1.jpg",
-      thumb: "assets/placeholders/wardrobe-neutral-1.jpg",
+      thumb: "assets/placeholders/thumb-neutral-3.jpg",
       width: 900,
       height: 1200,
       alt: "Встроенный шкаф до потолка в тёплом матовом оттенке",
