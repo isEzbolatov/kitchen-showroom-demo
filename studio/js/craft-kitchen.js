@@ -1,6 +1,6 @@
 import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js?v=3";
-import { clamp01 } from "./craft-timeline.js?v=3";
-import { buildHardwareModules } from "./craft-hardware.js?v=3";
+import { clamp01 } from "./craft-timeline.js?v=4";
+import { buildHardwareModules } from "./craft-hardware.js?v=4";
 import { buildCountertopAndSink, buildOvenAndMicro, buildVitrineAndProps } from "./craft-details.js?v=3";
 
 const T = 0.018;
@@ -131,6 +131,10 @@ export function buildKitchenAssembly(THREE, materials) {
     trackPart(addRound(root, FT, h - G, 0.60 - G, materials.facade, -0.868, y + h / 2, 0.02), "fronts", [0.42, 0, 0], 0.06 + i * 0.07);
   });
   root.add(trackPart(buildOvenAndMicro(THREE, materials, helpers), "hardware", [0.52, 0, 0], 0.14));
+
+  // Matching top cap panels over tall towers & upper cabinets (hides pale carcass top in dark/wood themes)
+  trackPart(addRound(root, 0.60, 0.018, 1.20, materials.facade, -1.18, 2.229, 0.32), "fronts", [0, 0.24, 0], 0.08);
+  trackPart(addRound(root, 1.44, 0.018, 0.36, materials.facade, -0.16, 2.229, -0.80), "fronts", [0, 0.24, 0], 0.12);
 
   // Continuous vertical dark bronze Gola channel between fridge & oven towers
   trackPart(addBox(root, 0.016, 2.09, 0.014, materials.bronze, -0.876, 1.17, 0.32), "hardware", [0.22, 0, 0], 0.18);

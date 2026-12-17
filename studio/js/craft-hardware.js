@@ -165,14 +165,14 @@ export function buildHardwareModules(THREE, materials, helpers) {
     trackPart(hg, "hardware", [-0.14, 0, 0.22], 0.20 + idx * 0.16);
   });
 
-  // Slim perimeter shadow-gap strips (leaves interior cavity unobstructed when door swings open!)
+  // Slim perimeter shadow-gap strips (visible only when door is nearly shut; clean carcass edge when open)
   const gapG = new THREE.Group();
-  const gH = baseH - 0.026, gY = dMidY - 0.006, gZ = frontZ + 0.001, sw = 0.008;
+  const gH = baseH - 0.026, gY = dMidY - 0.006, gZ = frontZ + 0.001, sw = 0.005;
   addBox(gapG, sw, gH, 0.002, materials.shadowGap, hCx - hW / 2 + sw / 2, gY, gZ, false);
   addBox(gapG, sw, gH, 0.002, materials.shadowGap, hCx + hW / 2 - sw / 2, gY, gZ, false);
   addBox(gapG, hW - sw * 2, sw, 0.002, materials.shadowGap, hCx, gY - gH / 2 + sw / 2, gZ, false);
+  gapG.visible = false;
   group.add(gapG);
-  trackPart(gapG, "fronts", [0, 0, 0], 0.5, null, true);
   const doorHolder = new THREE.Group();
   const doorStag = 0.34;
   doorHolder.position.set(hCx + hW / 2 - G / 2, dMidY - 0.006, frontZ + FT + 0.004);
@@ -200,6 +200,7 @@ export function buildHardwareModules(THREE, materials, helpers) {
       if (topDrawerSlide) topDrawerSlide.position.z = topOpen;
       const doorProg = clamp01((evalState.frontsLinear - doorStag) / (1 - doorStag));
       doorPivot.rotation.y = evalState.doorAngle * doorProg;
+      gapG.visible = evalState.frontsLinear > 0.92 && evalState.doorAngle < 0.06;
     }
   };
 }

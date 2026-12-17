@@ -234,7 +234,7 @@ export function createKitchenMaterials(THREE, toneHex, finish, isDark) {
     bronze: new THREE.MeshStandardMaterial({ color: 0x9b744c, roughness: 0.28, metalness: 0.86, envMapIntensity: 1.15 }),
     ovenFace: new THREE.MeshPhysicalMaterial({ map: ovenTex, roughness: 0.1, metalness: 0.12, clearcoat: 0.92, clearcoatRoughness: 0.08, envMapIntensity: 0.95 }),
     microFace: new THREE.MeshPhysicalMaterial({ map: microTex, roughness: 0.1, metalness: 0.12, clearcoat: 0.92, clearcoatRoughness: 0.08, envMapIntensity: 0.95 }),
-    cookFace: new THREE.MeshPhysicalMaterial({ map: cookTex, roughness: 0.12, metalness: 0.1, clearcoat: 0.88, clearcoatRoughness: 0.1, envMapIntensity: 0.9 }),
+    cookFace: new THREE.MeshPhysicalMaterial({ map: cookTex, roughness: 0.20, metalness: 0.08, clearcoat: 0.42, clearcoatRoughness: 0.18, envMapIntensity: 0.36 }),
     vitrineGlass: new THREE.MeshPhysicalMaterial({ color: 0x201d19, bumpMap: reeded, bumpScale: 0.014, roughness: 0.14, metalness: 0.05, transparent: true, opacity: 0.36, depthWrite: false, envMapIntensity: 1.0 }),
     ceramic: new THREE.MeshPhysicalMaterial({ color: 0xede7dd, roughness: 0.28, metalness: 0.02, clearcoat: 0.38, clearcoatRoughness: 0.2, envMapIntensity: 0.7 }),
     pot: new THREE.MeshStandardMaterial({ color: 0x6f685f, roughness: 0.84, metalness: 0.02 }),

@@ -50,7 +50,7 @@ export const HERO_CAMERA_END = {
 
 const PHASE_FOCUSES = {
   corpus: {
-    t: 0.21,
+    t: 0.14,
     camera: { pos: [4.38, 3.12, 4.86], target: [0.0, 1.12, -0.16] }
   },
   hardware: {
@@ -64,9 +64,9 @@ const PHASE_FOCUSES = {
     camera: { pos: [2.25, 1.86, 2.68], target: [-0.08, 0.96, -0.34] }
   },
   softclose: {
-    // Close-up angled into both open top drawer (cutlery tray) & open hinged door (shelves + cup hinges)
+    // High-angle close-up into both open top drawer (cutlery tray) & open hinged door (shelves + hinges)
     t: 0.735,
-    camera: { pos: [-0.42, 1.24, 1.58], target: [-0.14, 0.62, -0.34] }
+    camera: { pos: [-0.46, 1.54, 1.44], target: [-0.20, 0.58, -0.34] }
   }
 };
 

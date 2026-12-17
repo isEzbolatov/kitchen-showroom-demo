@@ -6,9 +6,9 @@ import {
   evaluateAssembly,
   getPhaseFocus,
   stepDamp
-} from "./craft-timeline.js?v=3";
-import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=3";
-import { buildKitchenAssembly } from "./craft-kitchen.js?v=3";
+} from "./craft-timeline.js?v=4";
+import { createKitchenMaterials, createStudioEnv, updateFacadeTone } from "./craft-textures.js?v=4";
+import { buildKitchenAssembly } from "./craft-kitchen.js?v=4";
 
 export function createCraftScene(opts) {
   const { container, initialTheme, initialTone, durationMs = DEFAULT_DURATION_MS, onPhaseChange, onProgress, onError } = opts;
