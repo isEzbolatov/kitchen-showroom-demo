@@ -51,7 +51,7 @@ export const HERO_CAMERA_END = {
 const PHASE_FOCUSES = {
   corpus: {
     // Clean left-to-right installer wave of carcasses & legs; hardware still at 0
-    t: 0.14,
+    t: 0.115,
     camera: { pos: [4.28, 2.34, 5.02], target: [0.02, 1.08, -0.16] }
   },
   hardware: {

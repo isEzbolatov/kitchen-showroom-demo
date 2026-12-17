@@ -221,7 +221,7 @@ function makeCooktopTexture(THREE, aniso) {
   const c = makeCanvas(512, 384);
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#101113"; ctx.fillRect(0, 0, 512, 384);
-  ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 2.6;
+  ctx.strokeStyle = "rgba(255,255,255,0.48)"; ctx.lineWidth = 2.8;
   [[135, 118, 62], [135, 258, 72], [375, 128, 74], [375, 260, 54]].forEach(([x, y, r]) => {
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2);
@@ -325,7 +325,7 @@ export function createKitchenMaterials(THREE, toneHex, finish, isDark, maxAniso 
     wallShell: new THREE.MeshStandardMaterial({ color: isDark ? 0x201e1c : 0xd2c9bb, map: plaster.map, bumpMap: plaster.bump, bumpScale: 0.002, roughness: 0.90, metalness: 0.01, envMapIntensity: envI * 0.85 }),
     wood: new THREE.MeshStandardMaterial({ map: walnut.map, bumpMap: walnut.bump, bumpScale: 0.008, roughness: 0.50, metalness: 0.04, envMapIntensity: envI }),
     woodLight: new THREE.MeshStandardMaterial({ map: oakLight.map, bumpMap: oakLight.bump, bumpScale: 0.006, roughness: 0.56, metalness: 0.02, envMapIntensity: envI }),
-    countertop: new THREE.MeshPhysicalMaterial({ map: quartz.map, roughnessMap: quartz.rough, roughness: 1.0, metalness: 0.02, clearcoat: 0.30, clearcoatRoughness: 0.20, envMapIntensity: envI }),
+    countertop: new THREE.MeshPhysicalMaterial({ map: quartz.map, roughnessMap: quartz.rough, roughness: 1.0, metalness: 0.02, clearcoat: 0.24, clearcoatRoughness: 0.38, envMapIntensity: envI }),
     drawerSteel: new THREE.MeshStandardMaterial({ color: 0x3b3937, roughness: 0.38, metalness: 0.72, envMapIntensity: 0.9 }),
     metal: new THREE.MeshStandardMaterial({ color: 0xcbd0d6, roughness: 0.22, metalness: 0.92, envMapIntensity: 1.15 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1f1e1d, roughness: 0.32, metalness: 0.80, envMapIntensity: 1.02 }),
@@ -333,10 +333,10 @@ export function createKitchenMaterials(THREE, toneHex, finish, isDark, maxAniso 
     hoodFilter: new THREE.MeshStandardMaterial({ map: filterTex, roughness: 0.34, metalness: 0.78, envMapIntensity: 0.9 }),
     ovenFace: new THREE.MeshPhysicalMaterial({ map: ovenTex, emissive: new THREE.Color(0xffb45c), emissiveMap: ovenEmit, emissiveIntensity: 0.22, roughness: 0.1, metalness: 0.12, clearcoat: 0.88, clearcoatRoughness: 0.08, envMapIntensity: 0.88 }),
     microFace: new THREE.MeshPhysicalMaterial({ map: microTex, roughness: 0.1, metalness: 0.12, clearcoat: 0.88, clearcoatRoughness: 0.08, envMapIntensity: 0.88 }),
-    cookFace: new THREE.MeshPhysicalMaterial({ map: cookTex, roughness: 0.22, metalness: 0.08, clearcoat: 0.36, clearcoatRoughness: 0.20, envMapIntensity: 0.30 }),
+    cookFace: new THREE.MeshPhysicalMaterial({ map: cookTex, roughness: 0.28, metalness: 0.08, clearcoat: 0.14, clearcoatRoughness: 0.24, envMapIntensity: 0.16 }),
     vitrineGlass: new THREE.MeshPhysicalMaterial({ color: 0x221f1b, bumpMap: reeded, bumpScale: 0.010, roughness: 0.12, metalness: 0.04, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 0.95 }),
     vitrineShelfGlass: new THREE.MeshPhysicalMaterial({ color: 0x2a2622, roughness: 0.08, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.06, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.05 }),
-    glassRibbed: new THREE.MeshPhysicalMaterial({ color: 0xdce2e4, bumpMap: reededCup, bumpScale: 0.008, roughness: 0.09, metalness: 0.02, clearcoat: 0.85, clearcoatRoughness: 0.06, transparent: true, opacity: 0.42, depthWrite: false, envMapIntensity: 1.05 }),
+    glassRibbed: new THREE.MeshPhysicalMaterial({ color: 0xbcc6ca, bumpMap: reededCup, bumpScale: 0.008, roughness: 0.06, metalness: 0.02, clearcoat: 0.88, clearcoatRoughness: 0.05, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.15 }),
     ceramicIvory: new THREE.MeshPhysicalMaterial({ color: 0xefeae1, roughness: 0.26, metalness: 0.02, clearcoat: 0.35, clearcoatRoughness: 0.20, envMapIntensity: 0.68 }),
     ceramicSand: new THREE.MeshPhysicalMaterial({ color: 0xd2c2ae, roughness: 0.32, metalness: 0.02, clearcoat: 0.25, clearcoatRoughness: 0.24, envMapIntensity: 0.62 }),
     ceramicCharcoal: new THREE.MeshPhysicalMaterial({ color: 0x433f3b, roughness: 0.34, metalness: 0.03, clearcoat: 0.22, clearcoatRoughness: 0.26, envMapIntensity: 0.66 }),

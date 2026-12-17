@@ -1,6 +1,6 @@
 import { RoundedBoxGeometry } from "./vendor/three.bundle.min.js?v=3";
-import { clamp01, easeOutQuint, smoothstep } from "./craft-timeline.js?v=5";
-import { buildHardwareModules } from "./craft-hardware.js?v=5";
+import { clamp01, easeOutQuint, smoothstep } from "./craft-timeline.js?v=5.1";
+import { buildHardwareModules } from "./craft-hardware.js?v=5.1";
 import {
   buildBacksplash,
   buildConcealedHood,
@@ -145,8 +145,8 @@ export function buildKitchenAssembly(THREE, materials) {
   trackPart(addRound(root, 0.60, 0.018, 1.20, materials.facade, -1.18, 2.229, 0.32), "fronts", [0.24, 0.035, 0], 0.10);
   trackPart(addRound(root, 1.44, 0.018, 0.36, materials.facade, -0.16, 2.229, -0.80), "fronts", [0, 0.035, 0.24], 0.14);
 
-  // Continuous vertical dark bronze Gola channel between fridge & oven towers
-  trackPart(addBox(root, 0.016, 2.09, 0.014, materials.bronze, -0.876, 1.17, 0.32), "hardware", [0.22, 0, 0], 0.16);
+  // Continuous vertical dark bronze Gola channel between fridge & oven towers (peeks cleanly in 6mm gap)
+  trackPart(addBox(root, 0.016, 2.09, 0.005, materials.bronze, -0.867, 1.17, 0.32), "hardware", [0.22, 0, 0], 0.16);
 
   // Corner left walnut return (diagonal +X/+Z entry so zero wall clipping)
   addExplodedCabinet(-1.18, 0.12, -0.63, 0.60, 0.74, 0.70, materials.carcass, 0.14, 0, { faceDir: "x", corner: true });
@@ -179,6 +179,9 @@ export function buildKitchenAssembly(THREE, materials) {
   // --- Exploded upper wall cabinets + concealed range hood ---
   addExplodedCabinet(-0.16, 1.48, -0.80, 1.44, 0.74, 0.36, materials.carcass, 0.31, 1, { upper: true });
   trackPart(addBox(root, 1.434, 0.734, 0.002, materials.shadowGap, -0.16, 1.85, -0.618, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
+  [-0.40, 0.08].forEach((sx) => {
+    trackPart(addBox(root, 0.0035, 0.732, 0.014, materials.shadowGap, sx, 1.85, -0.606, false), "fronts", [0, 0, 0], 0, { isShadowGap: true });
+  });
   [-0.64, -0.16, 0.32].forEach((ux, i) => {
     trackPart(addRound(root, 0.48 - G, 0.74 - G, FT, materials.facade, ux, 1.85, -0.606), "fronts", [0, 0, 0.34], 0.12 + i * 0.07);
   });
@@ -190,8 +193,8 @@ export function buildKitchenAssembly(THREE, materials) {
 
   // --- Warm 2700K LED strip (routed near backsplash behind concealed hood) + 3 point lights ---
   trackPart(addBox(root, 2.94, 0.008, 0.016, materials.led, 0.08, 1.476, -0.93, false), "fronts", [0, 0, 0.14], 0.18);
-  const ledL = new THREE.PointLight(0xffb860, 0, 2.5, 1.8); ledL.position.set(-0.72, 1.38, -0.74);
-  const ledR = new THREE.PointLight(0xffb860, 0, 2.5, 1.8); ledR.position.set(0.45, 1.38, -0.74);
+  const ledL = new THREE.PointLight(0xffb860, 0, 2.6, 1.7); ledL.position.set(-0.68, 1.33, -0.66);
+  const ledR = new THREE.PointLight(0xffb860, 0, 2.6, 1.7); ledR.position.set(0.42, 1.33, -0.66);
   const ledV = new THREE.PointLight(0xffbe6a, 0, 2.0, 1.5); ledV.position.set(1.06, 2.04, -0.78);
   root.add(ledL, ledR, ledV);
 
@@ -236,8 +239,8 @@ export function buildKitchenAssembly(THREE, materials) {
       materials.aoFront.opacity = evalState.aoFrontFade;
       materials.ovenFace.emissiveIntensity = 0.22 + evalState.ledGlow * 0.72;
       materials.led.emissiveIntensity = evalState.ledGlow * 2.6;
-      ledL.intensity = evalState.ledGlow * 1.35;
-      ledR.intensity = evalState.ledGlow * 1.25;
+      ledL.intensity = evalState.ledGlow * 1.15;
+      ledR.intensity = evalState.ledGlow * 1.05;
       ledV.intensity = evalState.ledGlow * 1.65;
     },
     setThemeShadow(isDark) {

@@ -162,7 +162,7 @@ export function buildHardwareModules(THREE, materials, helpers) {
   const gapG = new THREE.Group();
   const gH = baseH - 0.026, gY = dMidY - 0.006, gZ = frontZ + 0.001, sw = 0.005;
   addBox(gapG, sw, gH, 0.002, materials.doorGap, hCx - hW / 2 + sw / 2, gY, gZ, false);
-  addBox(gapG, sw, gH, 0.002, materials.doorGap, hCx + hW / 2 - sw / 2, gY, gZ, false);
+  addBox(gapG, 0.004, gH, 0.014, materials.doorGap, hCx + hW / 2, gY, -0.369, false);
   addBox(gapG, hW - sw * 2, sw, 0.002, materials.doorGap, hCx, gY - gH / 2 + sw / 2, gZ, false);
   gapG.visible = false;
   group.add(gapG);
