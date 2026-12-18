@@ -1,6 +1,6 @@
 /* Interactive 3D Kitchen Assembly Section (no sticky pinning) */
 .craft-section {
-  padding: 88px 0;
+  padding: 72px 0;
   background: var(--bg-obsidian);
   border-bottom: 1px solid var(--line-hairline);
   scroll-margin-top: 84px;
@@ -138,7 +138,7 @@
 .craft-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -225,12 +225,12 @@
 }
 
 .craft-phase-card {
-  padding: 18px 20px;
+  padding: 15px 17px;
   border-radius: var(--radius-md);
   background: var(--bg-titanium);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight);
-  min-height: 138px;
+  min-height: 118px;
 }
 
 .craft-phase-card h3 {
@@ -311,23 +311,105 @@
 
 @media (max-width: 1080px) {
   .craft-shell {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .craft-panel {
+    display: contents;
+  }
+
+  .craft-eyebrow {
+    order: 1;
+  }
+
+  .craft-heading {
+    order: 2;
+    margin-top: -6px;
+  }
+
+  .craft-lead {
+    order: 3;
+    margin-top: -4px;
+    max-width: 60ch;
+  }
+
+  .craft-stage {
+    order: 4;
+    width: 100%;
+  }
+
+  /* Keep facade color swatches directly beneath the 3D stage on stacked viewports */
+  .craft-tones-wrap {
+    order: 5;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--bg-titanium);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight);
+  }
+
+  .craft-tones-head {
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .craft-tones-head strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .craft-tabs {
+    order: 6;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .craft-tab {
+    min-height: 36px;
+    padding: 0 4px 6px;
+    text-align: center;
   }
 
   .craft-phase-card {
+    order: 7;
     min-height: 0;
+    padding: 14px 16px;
   }
 }
 
 @media (max-width: 720px) {
   .craft-section {
-    padding: 84px 0 56px;
+    padding: 48px 0 40px;
+    scroll-margin-top: 70px;
+  }
+
+  .craft-shell {
+    gap: 10px;
+  }
+
+  .craft-eyebrow {
+    font-size: 0.68rem;
+  }
+
+  .craft-heading {
+    font-size: 1.52rem;
+    line-height: 1.1;
+  }
+
+  .craft-lead {
+    font-size: 0.84rem;
+    line-height: 1.38;
+    margin-bottom: 2px;
   }
 
   .craft-stage {
-    aspect-ratio: 4 / 3.4;
-    border-radius: 20px;
+    aspect-ratio: 4 / 3.05;
+    border-radius: 18px;
   }
 
   .craft-stage-top {
@@ -341,8 +423,53 @@
     padding: 5px 10px;
   }
 
+  .craft-tones-wrap {
+    padding: 8px 12px;
+  }
+
+  .craft-tones-head {
+    margin-bottom: 6px;
+    font-size: 0.74rem;
+  }
+
+  .craft-tones-row {
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .craft-tone-dot {
+    width: 30px;
+    height: 30px;
+  }
+
   .craft-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .craft-tab {
+    min-height: 34px;
+    padding: 0 2px 5px;
+    font-size: 0.74rem;
+  }
+
+  .craft-phase-card {
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
+
+  .craft-phase-card h3 {
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+
+  .craft-phase-card p {
+    font-size: 0.81rem;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .craft-phase-note {
+    font-size: 0.69rem;
   }
 }
