@@ -2288,11 +2288,57 @@ input, textarea {
   .header-capsule {
     min-height: 52px;
     padding: 5px 7px 5px 14px;
+    gap: 10px;
   }
 
   .header-phone {
     display: none;
   }
+
+  .header-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header {
+    padding: 0 10px;
+  }
+
+  .header-capsule {
+    padding: 5px 6px 5px 10px;
+    gap: 6px;
+  }
+
+  .brand-link {
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .theme-toggle-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  #header-primary-cta {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 720px) {
 
   .hero-stage {
     padding: 78px 18px 18px;
