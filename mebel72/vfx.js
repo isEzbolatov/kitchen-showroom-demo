@@ -251,7 +251,7 @@ function setP(p){
 
   // One continuous cinematic sweep; no repeated zoom-outs or jumps.
   const aspect=viewW/Math.max(1,viewH),portrait=innerWidth<701;
-  const dist=portrait?lerp(15.7,11.8,p):aspect<1?lerp(14.7,13.1,p):lerp(12.7,9.45,p);
+  const dist=portrait?lerp(14.8,clamp(10.9/aspect,8.35,12.5),p):aspect<1?lerp(14.7,13.1,p):lerp(12.7,9.45,p);
   const angle=lerp(.74,.18,smooth(0,1,p))+pointer.x*.025;
   const cy=lerp(4.7,3.05,p)+pointer.y*.10;
   camera.position.set(Math.sin(angle)*dist,cy,Math.cos(angle)*dist);
@@ -275,7 +275,7 @@ function tick(now){
  if(reduced){setP(1);return}
  if(mode==='auto'){
   if(!autoStart)autoStart=now-eligibleStart();
-  target=clamp((now-autoStart)/7600);
+  target=clamp((now-autoStart)/5700);
   if(target>=1)mode='still';
  }
  const dt=lastTime?Math.min(50,now-lastTime):16;lastTime=now;
@@ -289,7 +289,7 @@ function tick(now){
  else slowFrames=Math.max(0,slowFrames-1);
  if(mode==='auto'||Math.abs(next-target)>.0005||resizePending)request();
 }
-function eligibleStart(){return progress*7600}
+function eligibleStart(){return progress*5700}
 function scrollP(){
  const r=story.getBoundingClientRect();const length=story.offsetHeight-stage.offsetHeight;
  const stickyTop=parseFloat(getComputedStyle(stage).top)||0;return length>0?clamp((stickyTop-r.top)/length):1;
