@@ -2,22 +2,15 @@
 import * as THREE from './vendor/three.module.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const story=$('.vfx-story'),stage=$('.vfx-stage'),host=$('#vfx-canvas'),scrub=$('#vfx-scrub'),replay=$('#vfx-replay');
-const scrollHint=$('.vfx-scroll-hint span'),percent=$('#vfx-percent');
+const stage=$('.vfx-stage'),host=$('#vfx-canvas');
 const trails=[];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const ease=t=>1-Math.pow(1-t,3);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const motion=()=>document.documentElement.dataset.motion!=='off'&&!(!document.documentElement.dataset.motion&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const phases=[
- ['Чертёж','Будущая кухня начинается с точных линий.'],
- ['Каркас','Панели и внутренние секции занимают своё место.'],
- ['Фасады','Дерево, камень и фурнитура сходятся в одну форму.'],
- ['Готово','Свет подчёркивает фактуру и архитектуру мебели.']
-];
 let dust,scanLine,scanGlow,ledLights=[];
-let renderer,scene,camera,model,parts=[],guides=[],mats={},glow,underLight,beam,ambient,ready=false,visible=true,frameId=0,progress=0,target=0,mode='auto',autoStart=0,lastTime=0,chapter=-1,pointer={x:0,y:0},viewW=0,viewH=0,resizePending=true;
+let renderer,scene,camera,model,parts=[],guides=[],mats={},glow,underLight,beam,ambient,ready=false,visible=true,frameId=0,progress=0,autoStart=0,lastTime=0,pointer={x:0,y:0},viewW=0,viewH=0,resizePending=true;
 let reduceNow=!motion(),slowFrames=0,shadowsEnabled=true,cap=1.35;
 const geomCache=new Map();
 function canvasTex(w,h,painter){
@@ -285,106 +278,39 @@ function setP(p){
   camera.lookAt(portrait?.43:.18,portrait?1.28:1.55,.18);
  }
  stage.style.setProperty('--vfx-p',p.toFixed(4));
- if(document.activeElement!==scrub||mode!=='manual')scrub.value=Math.round(p*1000);
- const pct=Math.min(p<.999?99:100,Math.round(p*100))+'%';if(percent&&percent.textContent!==pct)percent.textContent=pct;
- scrub.setAttribute('aria-valuetext',pct);
- const index=p<.28?0:p<.53?1:p<.82?2:3;
- if(index!==chapter){
-  chapter=index;$('#vfx-phase-id').textContent=String(index+1).padStart(2,'0')+' / 04';$('#vfx-phase').textContent=phases[index][0];$('#vfx-note').textContent=phases[index][1];
-  const el=$('.vfx-phase-copy');el.classList.remove('phase-enter');void el.offsetWidth;el.classList.add('phase-enter');
- }
  if(ready){renderer.render(scene,camera)}
 }
-function request(){if(!frameId&&visible&&!document.hidden)frameId=requestAnimationFrame(tick)}
+function request(){if(ready&&!frameId&&visible&&!document.hidden)frameId=requestAnimationFrame(tick)}
 function tick(now){
- frameId=0;if(!visible||document.hidden)return;
- const reduced=!motion();
- if(reduced!==reduceNow){reduceNow=reduced;if(reduced){mode='still';target=1;resetRunway()}else{mode='auto';autoStart=0;target=0;resetRunway()}}
+ frameId=0;if(!ready||!visible||document.hidden)return;
  resize();
- if(reduced){setP(1);return}
- if(mode==='auto'){
-  if(!autoStart)autoStart=now-eligibleStart();
-  target=clamp((now-autoStart)/5700);
-  if(target>=1)mode='still';
- }
- const dt=lastTime?Math.min(50,now-lastTime):16;lastTime=now;
- const k=1-Math.pow(.008,dt/1000);let next=progress+(target-progress)*k;
- if(Math.abs(next-target)<.001)next=target;
+ if(!motion()){setP(1);return}
+ if(!autoStart)autoStart=now-progress*5700;
+ const dt=lastTime?now-lastTime:16;lastTime=now;
+ // Monotonic time drives the composition. Scrolling never changes progress.
+ const next=Math.max(progress,clamp((now-autoStart)/5700));
  setP(next);
- if(next>=.999 && target===1 && (mode==='still'||mode==='manual')){setP(1);releaseRunway()}
- if(scrollHint){const label=next>=.999?'Прокрутите, чтобы смотреть работы':'Прокрутите, чтобы собрать';if(scrollHint.textContent!==label)scrollHint.textContent=label}
- // Quality adaptation on slower machines, only after a sustained run.
- if(ready&&dt>39&&cap>1&&mode!=='still'){slowFrames++;if(slowFrames>30){cap=1;renderer.setPixelRatio(1);resizePending=true;slowFrames=0}}
+ if(dt>39&&cap>1&&next<1){slowFrames++;if(slowFrames>30){cap=1;renderer.setPixelRatio(1);resizePending=true;slowFrames=0}}
  else slowFrames=Math.max(0,slowFrames-1);
- if(mode==='auto'||Math.abs(next-target)>.0005||resizePending)request();
+ if(next<1||resizePending)request();
 }
-function eligibleStart(){return progress*5700}
-function scrollP(){
- const r=story.getBoundingClientRect();const length=story.offsetHeight-stage.offsetHeight;
- const stickyTop=parseFloat(getComputedStyle(stage).top)||0;return length>0?clamp((stickyTop-r.top)/length):1;
-}
-let lastScroll=scrollY,lastSectionP=scrollP(),scrollAnchor=lastSectionP,scrollAnchorProgress=0;
-function runway(){return Math.max(0,story.offsetHeight-stage.offsetHeight)}
-function setRunway(px){
- story.classList.add('vfx-adaptive');
- story.style.setProperty('--vfx-runway',Math.max(0,Math.ceil(px))+'px');
-}
-function resetRunway(){
- story.classList.remove('vfx-adaptive');story.style.removeProperty('--vfx-runway');
- lastSectionP=scrollP();lastScroll=scrollY;
-}
-function releaseRunway(){
- // Remove only the unspent sticky distance. No synthetic scroll or wheel capture.
- const length=runway(),r=story.getBoundingClientRect();
- const stickyTop=parseFloat(getComputedStyle(stage).top)||0;
- const consumed=clamp(stickyTop-r.top,0,length);
- if(length>0&&consumed<length-1)setRunway(consumed);
- mode='released';lastSectionP=scrollP();lastScroll=scrollY;
-}
-function scrollTarget(p){
- // Map the remaining scroll distance to the remaining animation, preserving the visible frame.
- if(p>=scrollAnchor){
-  const remaining=1-scrollAnchor;
-  return remaining<.0001?1:clamp(scrollAnchorProgress+(p-scrollAnchor)/remaining*(1-scrollAnchorProgress));
- }
- return scrollAnchor<.0001?scrollAnchorProgress:clamp(scrollAnchorProgress*p/scrollAnchor);
-}
-function onScroll(){
- let p=scrollP();
- const pos=scrollY;
- const moved=Math.abs(pos-lastScroll)>.5&&Math.abs(p-lastSectionP)>.0001;
- if(moved&&motion()&&mode!=='scroll'&&mode!=='released'){
-  const length=runway(),previous=lastSectionP*length;
-  scrollAnchor=lastSectionP;
-  scrollAnchorProgress=progress;
-  // Autoplay may already have completed most of the work: proportionally
-  // shorten the remaining hold, keeping this frame at the current scroll offset.
-  if(p>lastSectionP && p<1 && length>0){
-   const shortened=Math.max(p*length,previous+(length-previous)*(1-progress));
-   setRunway(shortened);
-   scrollAnchor=shortened>0?clamp(previous/shortened):0;
-   p=scrollP();
-  }
-  mode='scroll';target=scrollAnchorProgress;
- }
- if(mode==='scroll'){target=scrollTarget(p);if(p>=1&&target===1){resize();setP(1)}}
- lastSectionP=p;lastScroll=pos;
+let scrollFrame=0;
+function updateScroll(){
+ scrollFrame=0;
  const total=document.documentElement.scrollHeight-innerHeight;
  $('.vfx-scroll-progress i').style.transform='scaleX('+clamp(scrollY/Math.max(1,total))+')';
  const steps=$('.steps');if(steps){const r=steps.getBoundingClientRect();steps.style.setProperty('--order-p',clamp((innerHeight*.83-r.top)/Math.max(r.height,220)).toFixed(3))}
- request();
 }
-scrub.addEventListener('input',()=>{if(!motion())return;mode='manual';target=Number(scrub.value)/1000;request()});
-replay.addEventListener('click',()=>{if(!motion())return;resetRunway();mode='auto';target=0;progress=0;autoStart=0;request()});
+function onScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll)}
 host.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!motion())return;const r=host.getBoundingClientRect();pointer.x=clamp((e.clientX-r.left)/r.width)*2-1;pointer.y=clamp((e.clientY-r.top)/r.height)*2-1;request()},{passive:true});
 host.addEventListener('pointerleave',()=>{pointer.x=pointer.y=0;request()},{passive:true});
 window.addEventListener('scroll',onScroll,{passive:true});
-window.addEventListener('resize',()=>{resizePending=true;onScroll()},{passive:true});
+window.addEventListener('resize',()=>{resizePending=true;onScroll();request()},{passive:true});
 document.addEventListener('visibilitychange',()=>{lastTime=0;if(!document.hidden)request()});
 new MutationObserver(()=>{request()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion','data-theme']});
 if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastTime=0;if(visible)request();},{rootMargin:'100px'});obs.observe(stage)}
 try{createScene()}catch(e){console.warn('3D preview unavailable; portfolio remains fully usable',e.name);stage.classList.add('fallback-mode');host.dataset.engine='fallback';$('.vfx-render-tag span').textContent='Реальный проект мастерской';}
-if(!motion()){progress=target=1;mode='still'}
+if(!motion())progress=1;
 onScroll();request();
 // Seamless cut from a 3D draft to real craftsmanship: the atmospheric background follows the active real project.
 const panorama=$('.hero'),arc=$('#arc-track');
