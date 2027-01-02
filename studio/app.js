@@ -372,6 +372,7 @@
       proj.photos.forEach(function (ph, pi) {
         var slideWrap = document.createElement("div");
         slideWrap.className = "project-media-slide" + (pi === photoIdx ? " is-active" : "");
+        if (DATA.slug === "caramel") slideWrap.setAttribute("aria-hidden", pi === photoIdx ? "false" : "true");
         var img = document.createElement("img");
         img.src = ph.src;
         img.alt = proj.title + " — " + ph.caption;
@@ -420,9 +421,11 @@
           counter.textContent = (wrapped + 1) + " / " + count;
           slideEls.forEach(function (sl, si) {
             sl.classList.toggle("is-active", si === wrapped);
+            if (DATA.slug === "caramel") sl.setAttribute("aria-hidden", si === wrapped ? "false" : "true");
           });
           dots.querySelectorAll(".media-dot").forEach(function (d, di) {
             d.classList.toggle("is-active", di === wrapped);
+            if (DATA.slug === "caramel") d.setAttribute("aria-pressed", di === wrapped ? "true" : "false");
           });
         }
 
@@ -446,6 +449,7 @@
           dot.type = "button";
           dot.className = "media-dot" + (di === photoIdx ? " is-active" : "");
           dot.setAttribute("aria-label", "Ракурс " + (di + 1));
+          if (DATA.slug === "caramel") dot.setAttribute("aria-pressed", di === photoIdx ? "true" : "false");
           dot.addEventListener("click", function (e) {
             e.stopPropagation();
             setCardPhoto(di);
@@ -459,6 +463,15 @@
         media.appendChild(nav);
       }
 
+      if (DATA.slug === "caramel") {
+        var zoom = document.createElement("button");
+        zoom.type = "button";
+        zoom.className = "caramel-zoom";
+        zoom.setAttribute("aria-label", "Открыть фотографии крупно");
+        zoom.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+        zoom.addEventListener("click", function(){ openLightbox(proj.photos, state.projectPhotoIdx[proj.id] || 0); });
+        media.appendChild(zoom);
+      }
       var body = document.createElement("div");
       body.className = "project-body";
 
@@ -482,7 +495,7 @@
       var applyBtn = document.createElement("button");
       applyBtn.type = "button";
       applyBtn.className = "btn btn-glass btn-sm project-apply-btn";
-      applyBtn.textContent = "Рассчитать такую же";
+      applyBtn.textContent = DATA.slug === "caramel" ? "Рассчитать похожую" : "Рассчитать такую же";
       applyBtn.addEventListener("click", function () {
         applyProjectPreset(proj.preset);
       });
@@ -1221,6 +1234,7 @@
       io.observe(specSheet);
       function updateSticky() {
         var show = window.scrollY > 460 && !sheetInView;
+        if (DATA.slug === "caramel") { var calc = document.getElementById("calculator"); var rect = calc && calc.getBoundingClientRect(); show = Boolean(rect && rect.top < innerHeight * 0.70 && rect.bottom > innerHeight * 0.25 && !sheetInView); }
         stickyBar.classList.toggle("is-hidden", !show);
       }
       window.addEventListener("scroll", updateSticky, { passive: true });

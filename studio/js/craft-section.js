@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 function initCraft() {
-  const data = window.SHOWROOM_DATA;
+  const data = window.SHOWROOM_DATA; if (data && data.slug === "caramel") return;
   const section = $("craft");
   if (!section || !data || !data.craft || data.craft.enabled === false) {
     if (section) section.hidden = true;
