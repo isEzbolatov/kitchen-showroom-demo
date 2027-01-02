@@ -1,0 +1,6 @@
+/* Perspective, curvature and card sizing come from the original arc stylesheet. */
+.arc-track.marquee-active .shot {
+  transform: translateX(var(--mq-x, var(--x))) perspective(calc(var(--w) * 2.65)) rotateY(var(--mq-ry, var(--ry))) scale(var(--mq-s, var(--s)));
+  transition: none !important;
+  will-change: transform;
+}

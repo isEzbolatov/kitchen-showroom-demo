@@ -141,7 +141,8 @@ const shots=heroKeys.map((key,i)=>{
  el.setAttribute('aria-label','Открыть проект «'+p.title+'»');
  return el;
 });
-function showArc(delta=0){
+function showArc(delta=0,fromMarquee=false){
+ if(delta&&!fromMarquee&&window.mebelMarquee&&window.mebelMarquee.step(delta))return;
  heroIndex=mod(heroIndex+delta);
  for(const [i,el] of shots.entries()){
    let slot=mod(i-heroIndex+3)-3;
@@ -160,9 +161,10 @@ function showArc(delta=0){
  const p=pictures[heroKeys[heroIndex]];
  $('#hero-title').textContent=p.title;
  $('#hero-count').textContent=pad(heroIndex+1)+' / '+pad(count);
- if(delta)flash($('#hero-title'));
+ if(delta&&!fromMarquee)flash($('#hero-title'));
 }
 showArc();
+window.mebelArc={shots,get index(){return heroIndex},select(index){const d=mod(index)-heroIndex;if(d)showArc(d,true);}};
 $('#hero-prev').onclick=()=>showArc(-1);
 $('#hero-next').onclick=()=>showArc(1);
 $('#hero-title').onclick=()=>openLightbox(heroKeys[heroIndex],0,$('#hero-title'));
@@ -184,7 +186,7 @@ function showWard(open){
 }
 inspect.onclick=ward.onclick=()=>showWard(!ward.classList.contains('open'));
 swipe(ward,d=>showWard(d===1));
-function renderCards(){const grid=$('#project-grid');let f=document.createDocumentFragment();for(const [key,p] of Object.entries(pictures)){let article=document.createElement('article');article.className='project-card';article.dataset.cat=p.cat;let media=document.createElement('div');media.className='project-image';let img=document.createElement('img');img.src='assets/'+p.photos[0]+'.webp';img.alt=p.title;img.loading='lazy';img.decoding='async';media.append(img);const showPhoto=photoViewer(img);let zoom=document.createElement('button');zoom.type='button';zoom.setAttribute('aria-label','Открыть фото: '+p.title);zoom.innerHTML='<span class="zoom-icon">'+svgs.zoom+'</span>';let pos=0;zoom.onclick=()=>openLightbox(key,pos,zoom);media.append(zoom);article.append(media);
+function renderCards(){const grid=$('#project-grid');let f=document.createDocumentFragment();for(const [key,p] of Object.entries(pictures)){let article=document.createElement('article');article.className='project-card';article.dataset.cat=p.cat;let media=document.createElement('div');media.className='project-image';let img=document.createElement('img');img.src='assets/'+p.photos[0]+'.webp';img.alt=p.title;img.loading='eager';img.decoding='async';media.append(img);const showPhoto=photoViewer(img);let zoom=document.createElement('button');zoom.type='button';zoom.setAttribute('aria-label','Открыть фото: '+p.title);zoom.innerHTML='<span class="zoom-icon">'+svgs.zoom+'</span>';let pos=0;zoom.onclick=()=>openLightbox(key,pos,zoom);media.append(zoom);article.append(media);
  const nav=document.createElement('div');nav.className='card-nav';const counter=document.createElement('span');counter.className='photo-count';counter.setAttribute('aria-live','polite');counter.textContent='1 / '+p.photos.length;nav.append(counter);
  const update=d=>{pos=(pos+d+p.photos.length)%p.photos.length;showPhoto(p.photos[pos],p.title+' — ракурс '+(pos+1),d);counter.textContent=(pos+1)+' / '+p.photos.length;};
  for(const [label,icon,d] of [['Предыдущий ракурс',svgs.left,-1],['Следующий ракурс',svgs.right,1]]){let b=document.createElement('button');b.type='button';b.className='icon-btn';b.setAttribute('aria-label',label+': '+p.title);b.innerHTML=icon;b.onclick=()=>update(d);nav.append(b);}media.append(nav);swipe(media,update);
