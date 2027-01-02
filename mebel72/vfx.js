@@ -3,7 +3,8 @@ import * as THREE from './vendor/three.module.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const story=$('.vfx-story'),stage=$('.vfx-stage'),host=$('#vfx-canvas'),scrub=$('#vfx-scrub'),replay=$('#vfx-replay');
-const scrollHint=$('.vfx-scroll-hint span');
+const scrollHint=$('.vfx-scroll-hint span'),percent=$('#vfx-percent');
+const trails=[];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const ease=t=>1-Math.pow(1-t,3);
@@ -61,7 +62,7 @@ function box(w,h,d,mat,x,y,z,parent=scene,r=0){
 }
 function moveGroup(x,y,z,offset,from,to,rot=[0,0,0]){
  const group=new THREE.Group();group.position.set(x,y,z);model.add(group);
- parts.push({group,end:new THREE.Vector3(x,y,z),start:new THREE.Vector3(x+offset[0],y+offset[1],z+offset[2]),rot:new THREE.Euler(...rot),from,to});
+ parts.push({group,end:new THREE.Vector3(x,y,z),start:new THREE.Vector3(x+offset[0],y+offset[1],z+offset[2]),rot:new THREE.Euler(...rot),from,to,phase:parts.length*.618});
  return group;
 }
 function detailBox(w,h,d,mat,x,y,z,phase,offset,r=0){
@@ -216,7 +217,14 @@ function createScene(){
  const ectx=envCanvas.getContext('2d');const gradient=ectx.createLinearGradient(0,0,0,128);gradient.addColorStop(0,'#e1cfb9');gradient.addColorStop(.35,'#9b8a73');gradient.addColorStop(.6,'#4e4437');gradient.addColorStop(1,'#2b261f');ectx.fillStyle=gradient;ectx.fillRect(0,0,256,128);ectx.fillStyle='#ffeed6';ectx.fillRect(45,12,64,38);ectx.fillStyle='#cbdae0';ectx.fillRect(181,27,42,29);
  const env=new THREE.CanvasTexture(envCanvas);env.mapping=THREE.EquirectangularReflectionMapping;env.colorSpace=THREE.SRGBColorSpace;
  const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(env).texture;scene.environmentIntensity=.54;pmrem.dispose();env.dispose();
- buildModel();ready=true;stage.classList.add('ready');host.dataset.engine='webgl';
+ buildModel();
+ const traceParts=parts.filter((part,i)=>i%11===4||i===parts.length-3).slice(0,7);
+ for(const part of traceParts){
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(14*3),3));
+  const trace=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xe2bc90,transparent:true,opacity:0,depthWrite:false}));
+  trace.frustumCulled=false;trace.visible=false;model.add(trace);trails.push({part,trace});
+ }
+ ready=true;stage.classList.add('ready');host.dataset.engine='webgl';
  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();ready=false;stage.classList.remove('ready');host.dataset.engine='fallback';});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{ready=true;stage.classList.add('ready');request()});
 }
@@ -225,25 +233,44 @@ function resize(){
  const r=host.getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);
  if(w&&h&&(w!==viewW||h!==viewH||resizePending)){viewW=w;viewH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizePending=false}
 }
+// A common direction of rotation, with a slow, exact docking phase. Each part
+// follows an independent curve and preserves the finished geometry at p=1.
+function quint(t){t=clamp(t);return t*t*t*(t*(t*6-15)+10)}
+const flightPoint=new THREE.Vector3();
+function fly(part,local,out){
+ const t=clamp(local),turn=quint(t/.79),dock=quint((t-.72)/.28);
+ const dx=part.start.x-part.end.x,dz=part.start.z-part.end.z,dy=part.start.y-part.end.y;
+ const radius=(Math.hypot(dx,dz)*1.24+.32)*(1-.82*turn)*(1-dock);
+ const angle=Math.atan2(dz,dx)+Math.PI*1.72*turn;
+ const lift=Math.sin(Math.PI*turn)*(.82+.26*Math.sin(part.phase));
+ const y0=Math.max(.2,part.end.y+dy+.36)-part.end.y;
+ out.set(part.end.x+Math.cos(angle)*radius,part.end.y+(y0*(1-turn)+lift+.14*turn)*(1-dock),part.end.z+Math.sin(angle)*radius);
+ return out;
+}
 function setP(p){
  p=clamp(p);progress=p;
  if(ready){
   for(let i=0;i<parts.length;i++){
-   const item=parts[i],t=smooth(item.from,item.to,p),u=1-t;
-   const ox=item.start.x-item.end.x,oz=item.start.z-item.end.z;
-   // A contracting helical flight. Every panel has its own timing, but returns exactly to its designed position.
-   const theta=t*Math.PI*2.15,cs=Math.cos(theta),sn=Math.sin(theta);
-   const arc=Math.sin(t*Math.PI),rad=Math.pow(u,1.35),phase=i*.49;
-   item.group.position.set(
-    item.end.x+(ox*cs-oz*sn)*rad+Math.cos(theta+phase)*arc*.44,
-    lerp(item.start.y,item.end.y,t)+arc*(.43+.28*hash(i,6)),
-    item.end.z+(ox*sn+oz*cs)*rad+Math.sin(theta+phase)*arc*.66
-   );
-   item.group.rotation.set(item.rot.x*u+arc*.19*Math.sin(phase),item.rot.y*u+arc*.58*Math.sin(theta+phase),item.rot.z*u+arc*.13*Math.cos(phase));
+   const item=parts[i],local=clamp((p-item.from)/Math.max(.001,item.to-item.from));
+   const appear=quint((p-Math.max(0,item.from-.105))/Math.min(.105,item.from+.001));
+   item.group.visible=appear>.004||local>0;
+   item.group.scale.setScalar(Math.max(.001,appear));
+   fly(item,local,item.group.position);
+   const roll=Math.sin(Math.PI*quint(local/.80)),align=1-quint(local);
+   item.group.rotation.set(item.rot.x*align+roll*.17*Math.cos(item.phase),item.rot.y*align+roll*.64*Math.sin(item.phase+local*Math.PI),item.rot.z*align+roll*.16*Math.sin(item.phase));
+  }
+  for(const {part,trace} of trails){
+   const t=clamp((p-part.from)/Math.max(.001,part.to-part.from));
+   const alpha=smooth(.035,.18,t)*(1-smooth(.56,.81,t));
+   trace.visible=alpha>.01;trace.material.opacity=alpha*.23;
+   if(trace.visible){const a=trace.geometry.attributes.position.array;for(let j=0;j<14;j++){
+    fly(part,Math.max(0,t-.16*(1-j/13)),flightPoint);
+    a[j*3]=flightPoint.x;a[j*3+1]=flightPoint.y;a[j*3+2]=flightPoint.z;
+   }trace.geometry.attributes.position.needsUpdate=true;}
   }
   const g=1-smooth(.22,.62,p);
   for(const line of guides){line.visible=g>.001;line.material.opacity=.29*g}
-  const lit=smooth(.73,.98,p);mats.led.emissiveIntensity=lit*3.1;ledLights.forEach(light=>light.intensity=lit*1.35);glow.material.opacity=lit*.35;beam.intensity=.45+1.15*lit;
+  const lit=smooth(.73,.98,p);mats.led.emissiveIntensity=lit*3.1;ledLights.forEach((light,i)=>light.intensity=smooth(.76+i*.047,.89+i*.044,p)*1.35);glow.material.opacity=lit*.35;beam.intensity=.45+1.15*lit;
   ambient.intensity=lerp(2.18,2.48,p);
   const scan=smooth(.03,.18,p)*(1-smooth(.62,.83,p));
   if(scanLine){scanLine.position.y=lerp(.17,2.8,smooth(.05,.82,p));scanLine.material.opacity=scan*.72;scanLine.visible=scan>.001;scanGlow.position.y=scanLine.position.y;scanGlow.material.opacity=scan*.17;}
@@ -252,13 +279,15 @@ function setP(p){
   // One continuous cinematic sweep; no repeated zoom-outs or jumps.
   const aspect=viewW/Math.max(1,viewH),portrait=innerWidth<701;
   const dist=portrait?lerp(14.8,clamp(10.9/aspect,8.35,12.5),p):aspect<1?lerp(14.7,13.1,p):lerp(12.7,9.45,p);
-  const angle=lerp(.74,.18,smooth(0,1,p))+pointer.x*.025;
-  const cy=lerp(4.7,3.05,p)+pointer.y*.10;
+  const angle=lerp(.82,.18,quint(p))+pointer.x*.025;
+  const cy=lerp(5.1,3.05,quint(p))+pointer.y*.10;
   camera.position.set(Math.sin(angle)*dist,cy,Math.cos(angle)*dist);
   camera.lookAt(portrait?.43:.18,portrait?1.28:1.55,.18);
  }
  stage.style.setProperty('--vfx-p',p.toFixed(4));
- if(document.activeElement!==scrub)scrub.value=Math.round(p*1000);
+ if(document.activeElement!==scrub||mode!=='manual')scrub.value=Math.round(p*1000);
+ const pct=Math.min(p<.999?99:100,Math.round(p*100))+'%';if(percent&&percent.textContent!==pct)percent.textContent=pct;
+ scrub.setAttribute('aria-valuetext',pct);
  const index=p<.28?0:p<.53?1:p<.82?2:3;
  if(index!==chapter){
   chapter=index;$('#vfx-phase-id').textContent=String(index+1).padStart(2,'0')+' / 04';$('#vfx-phase').textContent=phases[index][0];$('#vfx-note').textContent=phases[index][1];

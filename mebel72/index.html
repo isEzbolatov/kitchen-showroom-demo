@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b4937'/%3E%3Cpath d='M15 46V18l17 14 17-14v28M32 32v14' fill='none' stroke='%23f8f2e7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/118.webp" as="image">
 <link rel="preload" href="assets/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=28"><link rel="stylesheet" href="vfx.css?v=5"><link rel="stylesheet" href="marquee.css?v=1"><script defer src="app.js?v=30"></script><script defer src="marquee.js?v=2"></script><script defer src="ward-motion.js?v=2"></script><script type="module" src="vfx.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=28"><link rel="stylesheet" href="vfx.css?v=6"><link rel="stylesheet" href="marquee.css?v=1"><script defer src="app.js?v=30"></script><script defer src="marquee.js?v=2"></script><script defer src="ward-motion.js?v=2"></script><script type="module" src="vfx.js?v=7"></script>
 </head>
 <body id="top" class="vfx-world">
 <div class="vfx-scroll-progress" aria-hidden="true"><i></i></div>
@@ -39,7 +39,7 @@
   <div class="vfx-hud">
    <div class="vfx-phase-copy"><span id="vfx-phase-id" class="vfx-phase-id">01 / 04</span><strong id="vfx-phase">Чертёж</strong><span id="vfx-note">Каждая деталь на своём месте.</span></div>
    <div class="vfx-controls">
-    <div class="vfx-timeline"><label for="vfx-scrub" class="sr-only">Этап сборки мебели</label><input id="vfx-scrub" type="range" min="0" max="1000" value="0" aria-label="Этап сборки мебели"><div class="vfx-tick-labels" aria-hidden="true"><span>Каркас</span><span>Фасады</span><span>Отделка</span><span>Готово</span></div></div>
+    <div class="vfx-timeline"><label for="vfx-scrub" class="sr-only">Этап сборки мебели</label><input id="vfx-scrub" type="range" min="0" max="1000" value="0" aria-label="Этап сборки мебели"><output id="vfx-percent" for="vfx-scrub" aria-hidden="true">0%</output><div class="vfx-tick-labels" aria-hidden="true"><span>Каркас</span><span>Фасады</span><span>Отделка</span><span>Готово</span></div></div>
     <button class="vfx-replay" id="vfx-replay" type="button" aria-label="Воспроизвести сборку заново"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11a8 8 0 1 1 3 6m-3-6V4m0 7h7"/></svg><span>Повторить</span></button>
    </div>
   </div>
