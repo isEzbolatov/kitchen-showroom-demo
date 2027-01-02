@@ -2,69 +2,98 @@
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мебель на заказ · Тюмень | Концепт сайта</title>
-<meta name="description" content="Персональный демонстрационный каталог мебели на заказ в Тюмени. Реальные проекты, выбор комплектации и предварительная заявка.">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f3ed">
-<meta property="og:type" content="website"><meta property="og:title" content="Мебель на заказ · Тюмень"><meta property="og:description" content="Демонстрационная концепция сайта: проекты, материалы и заявка на расчёт.">
+<title>Мастерская Даниила · Мебель на заказ в Тюмени | Концепт сайта</title>
+<meta name="description" content="Кухни, шкафы и мебель для дома по индивидуальным размерам в Тюмени. Проекты Даниила, подбор материалов и расчёт стоимости.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f6f1">
+<meta property="og:type" content="website"><meta property="og:title" content="Мастерская Даниила · Мебель на заказ в Тюмени"><meta property="og:description" content="Кухни, шкафы и мебель для дома по вашим размерам. Проекты и пример расчёта.">
 <meta property="og:image" content="https://isezbolatov.github.io/kitchen-showroom-demo/mebel72/assets/118.webp">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b4937'/%3E%3Cpath d='M15 46V18l17 14 17-14v28M32 32v14' fill='none' stroke='%23f8f2e7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+<link rel="preload" href="assets/118.webp" as="image">
+<link rel="preload" href="assets/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=26"><script defer src="app.js?v=26"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">К содержанию</a>
-<div class="preview-strip">Персональный концепт сайта для мебельной мастерской <span>·</span> Тюмень</div>
-<header class="wrap header">
-  <a class="brand" href="#main" aria-label="На главную"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="currentColor"/><path d="M8 26V10l10 8 10-8v16M18 18v8" stroke="var(--logo-ink)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Мебель<span class="brand-line">на заказ · Тюмень</span></span></a>
-  <nav id="nav" aria-label="Разделы сайта"><a href="#projects">Работы</a><a href="#materials">Материалы</a><a href="#calculator">Расчёт</a><a href="#order">Как заказать</a></nav>
-  <div class="header-actions"><button type="button" class="icon-btn theme" id="theme" aria-label="Переключить тему" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.2a8.6 8.6 0 0 1-10.2-10.2A8.8 8.8 0 1 0 20 14.2Z"/></svg></button><button type="button" class="icon-btn menu" id="menu" aria-label="Открыть меню" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="btn primary header-cta" href="#calculator">Рассчитать проект</a></div>
+<header class="wrap header"><a class="brand" href="#top" aria-label="Мастерская Даниила, на главную"><svg viewBox="0 0 52 46" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3 42V14L26 3l23 11v28L26 31z M26 3v28M3 14l14 7v14m32-21-14 7v14M17 21l9-4 9 4"/></svg><span>Даниил<small>Мебельная мастерская</small></span></a><nav id="nav" aria-label="Разделы сайта"><a href="#projects">Проекты</a><a href="#materials">Материалы</a><a href="#calculator">Калькулятор</a><a href="#order">Как заказать</a></nav>
+  <div class="header-actions"><button type="button" class="icon-btn theme" id="theme" aria-label="Переключить тему" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.2a8.6 8.6 0 0 1-10.2-10.2A8.8 8.8 0 1 0 20 14.2Z"/></svg></button><button type="button" class="icon-btn menu" id="menu" aria-label="Открыть меню" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="btn primary header-cta" href="#calculator"><span>Рассчитать стоимость</span> <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 </header>
 <main id="main">
-<section class="wrap hero" aria-label="Мебель по вашим размерам">
-  <div class="hero-copy"><h1>Мебель на заказ<br><em>в Тюмени.</em></h1><p class="hero-lead">Кухни, шкафы и корпусная мебель по индивидуальным размерам.</p><div class="hero-actions"><a class="btn primary" href="#calculator">Рассчитать стоимость <span aria-hidden="true">→</span></a><a class="btn outline" href="#projects">Наши работы</a></div><p class="hero-foot">Бесплатный замер и доставка <span aria-hidden="true">·</span> Учитываем ваши размеры и пожелания.</p></div>
-  <div class="hero-gallery"><div class="hero-media"><img id="hero-image" src="assets/118.webp" width="960" height="1280" alt="Кухня с древесными и бежевыми фасадами и тёплой подсветкой" fetchpriority="high" decoding="async"></div><div class="hero-caption"><div><strong id="hero-title">Кухня в тёплой палитре</strong><small id="hero-meta">Древесный декор · встроенная техника</small></div><div class="gallery-controls"><button class="icon-btn" id="hero-prev" type="button" aria-label="Предыдущий проект"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><span id="hero-count" class="photo-count">1 / 4</span><button class="icon-btn" id="hero-next" type="button" aria-label="Следующий проект"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div></div>
+<section class="hero" aria-labelledby="headline">
+ <div class="intro">
+  <h1 id="headline">Мебель на заказ <em>в Тюмени</em></h1>
+  <p>Кухни, шкафы и мебель для дома по вашим размерам.</p>
+ </div>
+ <div class="arc" role="region" aria-label="Избранные проекты" aria-roledescription="карусель">
+  <div class="arc-track" id="arc-track">
+   <button type="button" class="shot" data-slot="0" data-id="0" aria-label="Увеличить фото кухни"><img src="assets/118.webp" width="967" height="1280" alt="Угловая кухня с подсветкой и древесными фасадами" fetchpriority="high" draggable="false"></button>
+  </div>
+ </div>
+ <div class="hero-nav">
+  <button class="icon-btn prev" type="button" id="hero-prev" aria-label="Предыдущий проект"><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+  <div class="now" aria-live="polite" aria-atomic="true"><span class="counter" id="hero-count">01 / 06</span><button type="button" id="hero-title">Кухня в тёплой палитре</button></div>
+  <button class="icon-btn next" type="button" id="hero-next" aria-label="Следующий проект"><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+ </div>
+ <div class="hero-actions"><a class="btn primary" href="#calculator">Рассчитать стоимость <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a class="text-link" href="#projects">Все проекты <span aria-hidden="true">↓</span></a></div>
 </section>
-<section class="wrap facts" aria-label="Направления работы"><div><strong>Тюмень</strong><span>Изготавливаем на заказ</span></div><div><strong>Egger · Blum</strong><span>Материалы в реальных проектах</span></div><div><strong>0 ₽</strong><span>Замер и доставка</span></div></section>
-
+<section class="feature wrap" id="wardrobe" aria-labelledby="inside-title">
+ <div class="feature-copy">
+   <div class="overline"><i></i> Проект в деталях</div>
+   <h2 id="inside-title">Что скрывают<br><em>фасады?</em></h2>
+   <p>Слева — две штанги для короткой одежды и секция для длинных вещей. Справа — полки и три выдвижных ящика.</p>
+   <button type="button" class="btn outline" id="inspect" aria-controls="ward" aria-expanded="false"><svg viewBox="0 0 32 26" width="27" height="23" stroke="currentColor" fill="none" stroke-width="1.25" aria-hidden="true"><path d="M4 3h24v20H4zM16 3v20m-3-12v5m6-5v5"/></svg><span>Открыть шкаф</span></button>
+ </div>
+ <button class="ward" id="ward" type="button" aria-label="Открыть шкаф" aria-pressed="false">
+   <img src="assets/134.webp" width="736" height="920" loading="lazy" decoding="async" alt="Встроенный шкаф с полками, ящиками и штангами">
+   <span class="recess"></span><span class="wall"></span>
+   <span class="door d1"></span><span class="door d2"></span><span class="door d3"></span><span class="door d4"></span>
+   <span class="ward-handle" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 13h22M7 8l-5 5 5 5m12-10 5 5-5 5"/></svg></span>
+ </button>
+</section>
 <section id="projects" class="wrap section" aria-labelledby="projects-title">
- <div class="section-head"><div><h2 id="projects-title">Дома наших клиентов</h2><p>Реальные работы из портфолио мастерской. Рассмотрите детали и перенесите подходящий тип мебели в расчёт.</p></div><a class="text-link" href="https://t.me/s/mebel_72ru" target="_blank" rel="noopener noreferrer">Все работы в Telegram <span aria-hidden="true">↗</span></a></div>
- <div class="filter-row" aria-label="Фильтр портфолио"><button class="filter is-active" data-filter="all" type="button" aria-pressed="true">Все работы</button><button class="filter" data-filter="kitchen" type="button" aria-pressed="false">Кухни</button><button class="filter" data-filter="storage" type="button" aria-pressed="false">Шкафы</button><button class="filter" data-filter="hall" type="button" aria-pressed="false">Прихожие</button><button class="filter" data-filter="bath" type="button" aria-pressed="false">Ванные</button></div>
- <div id="project-grid" class="project-grid"></div><div class="extra-project"><div><h3>ТВ-зона по вашим размерам</h3><p>Корпус Egger, фасады МДФ в ПВХ-плёнке, ящики и петли Blum.</p></div><button type="button" class="btn outline" id="tv-calc">Рассчитать ТВ-зону <span aria-hidden="true">→</span></button></div>
+ <div class="section-head"><div><div class="overline"><i></i> Портфолио</div><h2 id="projects-title">Наши <em>проекты</em></h2></div><a class="text-link" href="https://t.me/s/mebel_72ru" target="_blank" rel="noopener noreferrer">Канал мастерской <span aria-hidden="true">↗</span></a></div>
+ <div class="filter-row" aria-label="Фильтр портфолио"><button class="filter is-active" data-filter="all" type="button" aria-pressed="true">Все<span> работы</span> <sup>6</sup></button><button class="filter" data-filter="kitchen" type="button" aria-pressed="false">Кухни</button><button class="filter" data-filter="storage" type="button" aria-pressed="false">Шкафы</button><button class="filter" data-filter="hall" type="button" aria-pressed="false">Прихожие</button><button class="filter" data-filter="bath" type="button" aria-pressed="false">Ванные</button></div>
+ <div id="project-grid" class="project-grid"></div><div class="extra-project"><div><h3>ТВ-зона по вашим размерам</h3><p>Корпус Egger, фасады из МДФ, ящики и петли Blum.</p></div><button type="button" class="btn outline" id="tv-calc">Рассчитать ТВ-зону <span aria-hidden="true">→</span></button></div>
  <noscript><p>Откройте каталог работ в <a href="https://t.me/s/mebel_72ru">Telegram</a>. Для интерактивного расчёта включите JavaScript.</p></noscript>
 </section>
 
-<section id="materials" class="materials-section section">
- <div class="wrap"><div class="section-head"><div><h2>Детали, которые имеют значение</h2><p>Материалы и фурнитура, которые уже встречаются в работах мастерской.</p></div></div>
- <div class="materials-grid">
- <article class="material-feature"><img src="assets/117.webp" width="960" height="1280" loading="lazy" decoding="async" alt="Древесные фасады и матовые панели кухни"><div><h3>Egger</h3><p>ЛДСП для корпусов и фасадов. Практичные декоры под любой интерьер.</p></div></article>
- <article class="material-feature"><img src="assets/123.webp" width="960" height="1280" loading="lazy" decoding="async" alt="Выдвижные ящики встроенной кухни"><div><h3>Blum и Boyard</h3><p>Петли, доводчики и системы скрытого монтажа.</p></div></article>
- <article class="material-feature"><img src="assets/136.webp" width="1280" height="960" loading="lazy" decoding="async" alt="Матовые серо-бежевые фасады и профильные ручки угловой кухни"><div><h3>МДФ и Gola</h3><p>Лаконичные фасады в ПВХ-плёнке и профильные ручки.</p></div></article>
- </div></div>
+<section class="section materials-section" id="materials" aria-labelledby="materials-title">
+ <div class="wrap">
+  <div class="overline"><i></i> Материалы и фурнитура</div>
+  <h2 id="materials-title">Крупным <em>планом</em></h2>
+  <div class="material-stage">
+   <div class="samples" aria-label="Детали мебели">
+    <button class="sample" type="button" aria-pressed="true" data-photo="117"><span>01</span><strong>Фактура Egger</strong><small>Древесный декор верхних шкафов в сочетании с матовыми бежевыми фасадами.</small></button>
+    <button class="sample" type="button" aria-pressed="false" data-photo="123"><span>02</span><strong>Системы хранения</strong><small>Выдвижные корзины у духовки. Для ящиков и дверец подбираем направляющие и петли Boyard или Blum.</small></button>
+    <button class="sample" type="button" aria-pressed="false" data-photo="137"><span>03</span><strong>Профиль Gola</strong><small>За выемку вдоль фасада удобно потянуть рукой. Снаружи остаётся ровная поверхность без выступающих ручек.</small></button>
+   </div>
+   <button type="button" class="material-photo" aria-label="Рассмотреть фотографию целиком"><img width="960" height="1280" src="assets/117.webp" loading="lazy" decoding="async" alt="Древесные фасады верхних шкафов"><span class="zoom-icon"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></span></button>
+  </div>
+ </div>
 </section>
-
 <section id="calculator" class="wrap section calculator" aria-labelledby="calc-title">
- <div class="section-head"><div><h2 id="calc-title">Соберите свой проект</h2><p>Выберите мебель, габариты, фасады и фурнитуру. Получите ориентир и отправьте параметры мастеру.</p></div></div>
+ <div class="section-head"><div><div class="overline"><i></i> Калькулятор</div><h2 id="calc-title">Ваш <em>проект</em></h2><p>Укажите размеры и выберите отделку. Покажем пример стоимости и подготовим заявку для Даниила.</p></div></div>
  <div class="calculator-layout">
  <form id="calc-form" class="calc-fields">
   <fieldset><legend>01. Что изготовить?</legend><div class="choices" id="types"><label class="choice"><input type="radio" name="type" value="straight" checked><span>Прямая кухня<small>Одна стена</small></span></label><label class="choice"><input type="radio" name="type" value="corner"><span>Угловая кухня<small>Две стены</small></span></label><label class="choice"><input type="radio" name="type" value="storage"><span>Шкаф / гардеробная<small>Системы хранения</small></span></label><label class="choice"><input type="radio" name="type" value="hall"><span>Прихожая<small>Хранение и сиденье</small></span></label><label class="choice"><input type="radio" name="type" value="bath"><span>Мебель для ванной<small>Тумбы и пеналы</small></span></label><label class="choice"><input type="radio" name="type" value="tv"><span>ТВ-зона<small>Панели и тумбы</small></span></label></div></fieldset>
-  <fieldset><legend>02. Размеры</legend><div class="range-head"><label id="size-label" for="size">Длина вдоль стены</label><output id="size-value" for="size">3,0 м</output></div><input id="size" name="size" type="range" min="1.5" max="6" step=".1" value="3"><div class="range-ends"><span id="min-size">1,5 м</span><span id="max-size">6,0 м</span></div></fieldset>
+  <fieldset><legend>02. Размеры</legend><div class="drawing" aria-hidden="true"><svg id="sketch" viewBox="0 0 480 166" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"></svg></div><div class="range-head"><label id="size-label" for="size">Длина вдоль стены</label><output id="size-value" for="size">3,0 м</output></div><input id="size" name="size" type="range" min="1.5" max="6" step=".1" value="3"><div class="range-ends"><span id="min-size">1,5 м</span><span id="max-size">6,0 м</span></div></fieldset>
   <fieldset><legend>03. Фасады</legend><div class="choices two"><label class="choice"><input type="radio" name="facade" value="egger" checked><span>ЛДСП Egger<small>Лаконичные декоры</small></span></label><label class="choice"><input type="radio" name="facade" value="mdf"><span>МДФ в ПВХ<small>Матовые фасады</small></span></label></div><div class="tone-label">Оттенок</div><div id="tones" class="tones"><button class="tone is-active" data-tone="Тёплый беж" style="--swatch:#c9bfb1" type="button" aria-label="Тёплый беж" aria-pressed="true"><span></span></button><button class="tone" data-tone="Натуральное дерево" style="--swatch:#906a47" type="button" aria-label="Натуральное дерево" aria-pressed="false"><span></span></button><button class="tone" data-tone="Серый" style="--swatch:#a1a39f" type="button" aria-label="Серый" aria-pressed="false"><span></span></button><button class="tone" data-tone="Графит" style="--swatch:#474946" type="button" aria-label="Графит" aria-pressed="false"><span></span></button><button class="tone" data-tone="Синий" style="--swatch:#51677b" type="button" aria-label="Синий" aria-pressed="false"><span></span></button><output id="tone-value">Тёплый беж</output></div></fieldset>
   <fieldset><legend>04. Комплектация</legend><label class="option"><input type="checkbox" name="option" value="blum" checked><span><strong>Доводчики Blum</strong><small>Плавное закрывание</small></span></label><label class="option"><input type="checkbox" name="option" value="boyard"><span><strong>Ящики Boyard</strong><small>Скрытые направляющие</small></span></label><label class="option" id="gola-option"><input type="checkbox" name="option" value="gola"><span><strong>Профиль Gola</strong><small>Минималистичный вид</small></span></label><label class="option"><input type="checkbox" name="option" value="led"><span><strong>LED-подсветка</strong><small>Акцентный свет</small></span></label></fieldset>
  </form>
  <aside class="estimate" id="estimate" aria-labelledby="estimate-title">
-  <div class="estimate-head"><span class="estimate-tag">Пример онлайн-расчёта</span><h3 id="estimate-title">Ваш проект</h3><p id="estimate-summary">Прямая кухня · 3,0 м · ЛДСП Egger</p></div>
+  <div class="estimate-head"><span class="estimate-tag">Предварительный расчёт</span><h3 id="estimate-title">Комплектация</h3><p id="estimate-summary">Прямая кухня · 3,0 м · ЛДСП Egger</p></div>
   <div class="estimate-lines"><div><span>База и корпус</span><strong id="base-price">—</strong></div><div><span>Фасады</span><strong id="facade-price">—</strong></div><div><span>Комплектация</span><strong id="options-price">—</strong></div></div>
-  <div class="estimate-total"><span>Демо-ориентир бюджета</span><strong id="estimate-total" aria-live="polite">—</strong></div><p class="estimate-note">Цены условные, для демонстрации интерфейса. Это не прайс мастерской. Итоговая стоимость зависит от замеров и выбранных материалов.</p>
+  <div class="estimate-total"><span>Пример стоимости</span><strong id="estimate-total" aria-live="polite">—</strong></div><p class="estimate-note">Цены в демоверсии условные. Точную стоимость Даниил назовёт после замера и согласования материалов.</p>
   <label for="comment" class="comment-label">Пожелания к проекту <span>(необязательно)</span></label><textarea id="comment" rows="3" maxlength="400" placeholder="Например, место для техники, цвет и размеры ниши"></textarea>
-  <button class="btn primary full" type="button" id="copy-request">Скопировать заявку</button>
-  <a class="btn outline full" id="telegram-request" href="https://t.me/danila_po_vsem_voprosam" target="_blank" rel="noopener noreferrer">Открыть заявку в Telegram <span aria-hidden="true">↗</span></a>
-  <small class="no-send">Нажатие откроет диалог с черновиком. Сообщение не отправляется автоматически.</small><p class="copy-status" role="status" id="copy-status"></p>
+  <button class="btn outline full" type="button" id="copy-request">Скопировать заявку</button>
+  <a class="btn primary full" id="telegram-request" href="https://t.me/danila_po_vsem_voprosam" target="_blank" rel="noopener noreferrer">Открыть заявку в Telegram <span aria-hidden="true">↗</span></a>
+  <small class="no-send">Проверьте черновик в Telegram и отправьте его сами.</small><p class="copy-status" role="status" id="copy-status"></p>
  </aside>
  </div>
- <div class="mobile-estimate" id="mobile-estimate" hidden><div><span>Демо-ориентир бюджета</span><strong id="mobile-total">—</strong></div><a class="btn primary" href="#estimate">К заявке <span aria-hidden="true">→</span></a></div>
+ <div class="mobile-estimate" id="mobile-estimate" hidden><div><span>Пример стоимости</span><strong id="mobile-total">—</strong></div><a class="btn primary" href="#estimate">К заявке <span aria-hidden="true">→</span></a></div>
 </section>
-<section id="order" class="wrap section order-section"><div class="section-head"><div><h2>От идеи к готовому интерьеру</h2><p>Простой путь от выбора мебели до проекта по вашим размерам.</p></div></div><ol class="steps"><li><span>01</span><h3>Пожелания</h3><p>Выберите направление, отправьте размеры и фото помещения.</p></li><li><span>02</span><h3>Бесплатный замер</h3><p>Уточнение габаритов и пожеланий к будущей мебели.</p></li><li><span>03</span><h3>Расчёт проекта</h3><p>Согласуйте материалы, комплектацию, стоимость и сроки.</p></li><li><span>04</span><h3>Изготовление и доставка</h3><p>Мебель под ваши размеры с доставкой в Тюмени.</p></li></ol></section>
-<section class="wrap contact-section"><div class="contact-card"><div><h2>Обсудим вашу мебель?</h2><p>Кухни, шкафы, прихожие, ТВ-зоны и мебель для ванной. Пришлите размеры или фотографию помещения.</p></div><div class="contact-actions"><a class="btn primary" href="#calculator">Рассчитать проект</a><a class="btn outline" href="https://t.me/danila_po_vsem_voprosam" target="_blank" rel="noopener noreferrer">Написать в Telegram <span aria-hidden="true">↗</span></a></div></div></section>
+<section id="order" class="wrap section order-section"><div class="section-head"><div><div class="overline"><i></i> Порядок работы</div><h2>Как сделать <em>заказ</em></h2></div></div><ol class="steps"><li><span>01</span><h3>Пожелания</h3><p>Расскажите, что хотите заказать. Приложите к сообщению фото и примерные размеры.</p></li><li><span>02</span><h3>Бесплатный замер</h3><p>На месте уточним размеры, расположение розеток и выводов воды.</p></li><li><span>03</span><h3>Расчёт проекта</h3><p>Согласуйте материалы, комплектацию, стоимость и сроки.</p></li><li><span>04</span><h3>Изготовление и доставка</h3><p>Изготовим мебель по согласованному проекту и бесплатно доставим по Тюмени.</p></li></ol></section>
+<section class="wrap contact-section"><div class="contact-card"><div><h2>Обсудим <em>идею?</em></h2><p>Пришлите Даниилу фото комнаты или набросок с размерами.</p></div><div class="contact-actions"><a class="btn primary" href="#calculator">Рассчитать проект</a><a class="btn outline" href="https://t.me/danila_po_vsem_voprosam" target="_blank" rel="noopener noreferrer">Написать Даниилу <span aria-hidden="true">↗</span></a></div></div></section>
 </main>
-<footer class="wrap footer"><div><strong>Мебель на заказ · Тюмень</strong><p>Демонстрационная концепция, не официальный сайт. Фотографии работ: <a href="https://t.me/s/mebel_72ru" target="_blank" rel="noopener noreferrer">публичный канал мастерской</a>.</p></div><a href="#main">Наверх ↑</a></footer>
+<footer class="wrap footer"><div><strong>Мастерская Даниила · Тюмень</strong><p>Демонстрационный сайт. Фотографии из <a href="https://t.me/s/mebel_72ru" target="_blank" rel="noopener noreferrer">канала мастерской</a>.</p></div><a href="#top">Наверх ↑</a></footer>
 <dialog id="lightbox" class="lightbox" aria-label="Просмотр фотографии"><button type="button" class="lightbox-close icon-btn" id="lightbox-close" aria-label="Закрыть фото"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="lightbox-media"><img id="lightbox-image" src="assets/118.webp" alt="Кухня в тёплой палитре" loading="lazy" decoding="async"></div><div class="lightbox-bar"><button type="button" class="icon-btn" id="lightbox-prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><p id="lightbox-caption"></p><button type="button" class="icon-btn" id="lightbox-next" aria-label="Следующее фото"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></dialog>
 </body></html>
