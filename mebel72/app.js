@@ -20,19 +20,63 @@ const pad=n=>String(n).padStart(2,'0');
 const imagePath=n=>'assets/'+n+'.webp';
 const fmt='cubic-bezier(.2,.72,.2,1)';
 const flash=el=>{if(!reduced.matches&&el.animate)el.animate([{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:340,easing:fmt})};
-const changes=new WeakMap();
-function changeImage(el,id,alt){
- const source=imagePath(id);
- changes.set(el,source);
- if(el.getAttribute('src')===source){el.alt=alt;return}
- const next=new Image();
- next.decoding='async';
- next.onload=()=>{
-   if(changes.get(el)!==source)return;
-   el.src=source;el.alt=alt;
-   if(!reduced.matches&&el.animate)el.animate([{opacity:.35,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:450,easing:fmt});
+// The last request wins. Keep the current frame visible until the next is decoded.
+function photoViewer(img){
+ const frame=document.createElement('span');
+ frame.className='photo-frame';
+ img.replaceWith(frame);
+ frame.append(img);
+ let current=img,layer=frame,requestId=0,active=null;
+ return async function change(id,alt,step=0,view){
+   const ticket=++requestId;
+   const source=imagePath(id);
+   if(!step&&active)active.finish();
+   if(current.getAttribute('src')===source){current.alt=alt;return}
+   const next=new Image();
+   next.alt=alt;
+   next.decoding='async';
+   if(view!==undefined)next.dataset.view=view;
+   next.src=source;
+   // Opening a different project should never show the previous project's photo.
+   if(step){
+     const prior=active;
+     if(prior)prior.accelerate();
+     try{
+       if(next.decode)await next.decode();
+       else if(!next.complete)await new Promise((ok,fail)=>{next.onload=ok;next.onerror=fail});
+     }catch{if(!next.naturalWidth)return}
+     if(ticket!==requestId||!next.naturalWidth)return;
+     if(prior)await prior.done;
+     if(ticket!==requestId)return;
+   }
+   if(current.id){next.id=current.id;current.removeAttribute('id')}
+   if(!step||reduced.matches||!layer.animate||!current.naturalWidth||!layer.getClientRects().length){
+     current.replaceWith(next);current=next;return;
+   }
+   const old=layer;
+   layer=old.cloneNode(false);
+   old.setAttribute('aria-hidden','true');
+   layer.append(next);
+   old.after(layer);
+   current=next;
+   const x=n=>'translate3d('+(n*Math.sign(step))+'%,0,0)';
+   const timing={duration:490,easing:'cubic-bezier(.22,.72,.24,1)',fill:'both'};
+   const retreat=old.animate([{transform:x(0),opacity:1},{transform:x(-27),opacity:.48}],timing);
+   const enter=layer.animate([{transform:x(100)},{transform:x(0)}],timing);
+   let complete;
+   const done=new Promise(resolve=>{complete=resolve});
+   function finish(){
+     if(active?.finish!==finish)return;
+     active=null;
+     old.remove();
+     enter.cancel();retreat.cancel();
+     complete();
+   }
+   active={done,finish,accelerate(){
+     enter.playbackRate=retreat.playbackRate=3;
+   }};
+   enter.onfinish=enter.oncancel=finish;
  };
- next.src=source;
 }
 function swipe(el,onMove){
  let start;
@@ -105,28 +149,30 @@ function showWard(open){
 }
 inspect.onclick=ward.onclick=()=>showWard(!ward.classList.contains('open'));
 swipe(ward,d=>showWard(d===1));
-function renderCards(){const grid=$('#project-grid');let f=document.createDocumentFragment();for(const [key,p] of Object.entries(pictures)){let article=document.createElement('article');article.className='project-card';article.dataset.cat=p.cat;let media=document.createElement('div');media.className='project-image';let img=document.createElement('img');img.src='assets/'+p.photos[0]+'.webp';img.alt=p.title;img.loading='lazy';img.decoding='async';media.append(img);let zoom=document.createElement('button');zoom.type='button';zoom.setAttribute('aria-label','Открыть фото: '+p.title);zoom.innerHTML='<span class="zoom-icon">'+svgs.zoom+'</span>';let pos=0;zoom.onclick=()=>openLightbox(key,pos,zoom);media.append(zoom);article.append(media);
+function renderCards(){const grid=$('#project-grid');let f=document.createDocumentFragment();for(const [key,p] of Object.entries(pictures)){let article=document.createElement('article');article.className='project-card';article.dataset.cat=p.cat;let media=document.createElement('div');media.className='project-image';let img=document.createElement('img');img.src='assets/'+p.photos[0]+'.webp';img.alt=p.title;img.loading='lazy';img.decoding='async';media.append(img);const showPhoto=photoViewer(img);let zoom=document.createElement('button');zoom.type='button';zoom.setAttribute('aria-label','Открыть фото: '+p.title);zoom.innerHTML='<span class="zoom-icon">'+svgs.zoom+'</span>';let pos=0;zoom.onclick=()=>openLightbox(key,pos,zoom);media.append(zoom);article.append(media);
  const nav=document.createElement('div');nav.className='card-nav';const counter=document.createElement('span');counter.className='photo-count';counter.setAttribute('aria-live','polite');counter.textContent='1 / '+p.photos.length;nav.append(counter);
- const update=d=>{pos=(pos+d+p.photos.length)%p.photos.length;changeImage(img,p.photos[pos],p.title+' — ракурс '+(pos+1));counter.textContent=(pos+1)+' / '+p.photos.length;};
+ const update=d=>{pos=(pos+d+p.photos.length)%p.photos.length;showPhoto(p.photos[pos],p.title+' — ракурс '+(pos+1),d);counter.textContent=(pos+1)+' / '+p.photos.length;};
  for(const [label,icon,d] of [['Предыдущий ракурс',svgs.left,-1],['Следующий ракурс',svgs.right,1]]){let b=document.createElement('button');b.type='button';b.className='icon-btn';b.setAttribute('aria-label',label+': '+p.title);b.innerHTML=icon;b.onclick=()=>update(d);nav.append(b);}media.append(nav);swipe(media,update);
  const copy=document.createElement('div');copy.className='project-copy';let kind=document.createElement('p');kind.className='project-kind';kind.textContent=p.kind;let h=document.createElement('h3');h.textContent=p.title;let meta=document.createElement('p');meta.className='project-meta';meta.textContent=p.meta;let apply=document.createElement('button');apply.className='project-apply';apply.type='button';apply.innerHTML='Рассчитать проект <span aria-hidden="true">→</span>';apply.onclick=()=>applyProject(p);let source=document.createElement('a');source.className='project-source';source.textContent='В Telegram ↗';source.href='https://t.me/mebel_72ru/'+p.source;source.target='_blank';source.rel='noopener noreferrer';copy.append(kind,h,meta,apply,source);article.append(copy);f.append(article);}grid.append(f);}
 renderCards();
 $$('.filter').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.filter;$$('.filter').forEach(x=>{x.classList.toggle('is-active',x===b);x.setAttribute('aria-pressed',String(x===b))});$$('.project-card').forEach(x=>{x.hidden=v!=='all'&&x.dataset.cat!==v;if(!x.hidden){x.classList.add('visible');flash(x)}});$('.extra-project').hidden=v!=='all';}));
 const dialog=$('#lightbox');
-function refreshLightbox(){const p=pictures[lightboxKey];changeImage($('#lightbox-image'),p.photos[lightboxIndex],p.title+' — ракурс '+(lightboxIndex+1));$('#lightbox-caption').textContent=p.title+' · '+(lightboxIndex+1)+' / '+p.photos.length;}
+const showFull=photoViewer($('#lightbox-image'));
+function refreshLightbox(step=0){const p=pictures[lightboxKey];showFull(p.photos[lightboxIndex],p.title+' — ракурс '+(lightboxIndex+1),step);$('#lightbox-caption').textContent=p.title+' · '+(lightboxIndex+1)+' / '+p.photos.length;}
 function openLightbox(key,idx,trigger){lightboxKey=key;lightboxIndex=idx;lightboxTrigger=trigger;refreshLightbox();if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');$('#lightbox-close').focus();}
-function stepLightbox(d){if(!lightboxKey)return;const p=pictures[lightboxKey];lightboxIndex=(lightboxIndex+d+p.photos.length)%p.photos.length;refreshLightbox();}
+function stepLightbox(d){if(!lightboxKey)return;const p=pictures[lightboxKey];lightboxIndex=(lightboxIndex+d+p.photos.length)%p.photos.length;refreshLightbox(d);}
 $('#lightbox-close').onclick=()=>dialog.close?dialog.close():dialog.removeAttribute('open');$('#lightbox-prev').onclick=()=>stepLightbox(-1);$('#lightbox-next').onclick=()=>stepLightbox(1);dialog.addEventListener('close',()=>lightboxTrigger?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')stepLightbox(-1);if(e.key==='ArrowRight')stepLightbox(1)});
 
 // In the materials view a detail always opens its original, uncropped photo.
 const materialPhoto=$('.material-photo'),samples=$$('.sample');
 const details=[['kitchenWarm',1,'Древесный декор и светлая подсветка'],['kitchenLight',2,'Выдвижная корзина под столешницей'],['kitchenGola',2,'Профиль вдоль нижнего ряда угловой кухни']];
+const showMaterial=photoViewer(materialPhoto.querySelector('img'));
 let picked=0;
 function selectDetail(index){
+ const step=Math.sign(index-picked);
  picked=(index+samples.length)%samples.length;
  samples.forEach((s,i)=>s.setAttribute('aria-pressed',String(i===picked)));
- changeImage(materialPhoto.querySelector('img'),samples[picked].dataset.photo,details[picked][2]);
- materialPhoto.dataset.view=String(picked);
+ showMaterial(samples[picked].dataset.photo,details[picked][2],step,picked);
 }
 samples.forEach((s,i)=>s.onclick=()=>selectDetail(i));
 materialPhoto.onclick=()=>openLightbox(details[picked][0],details[picked][1],materialPhoto);
