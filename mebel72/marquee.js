@@ -12,10 +12,10 @@
   // Match the exact original curved perspective at each integer slot.
   const x=[0,104.6,212,327],rot=[0,11,20,24],scale=[1,1.038,1.14,1.24];
   const sample=(a,t)=>{const i=Math.min(2,Math.floor(t));return a[i]+(a[i+1]-a[i])*(t-i);};
-  let phase=bridge.index,active=false,intersecting=false,hover=false,focus=false,held=false;
-  let frame=0,last=null,manual=null,touchTimer=0,announced=bridge.index;
+  let phase=bridge.index,active=false,intersecting=false,focus=false,keyboard=true;
+  let frame=0,last=null,manual=null,announced=bridge.index;
   const visible=()=>intersecting&&!document.hidden&&!(dialog&&dialog.open);
-  const paused=()=>hover||focus||held;
+  const paused=()=>focus;
   const motion=()=>root.dataset.motion?root.dataset.motion==='on':!(media&&media.matches);
   function paint(){
     for(let i=0;i<count;i++){
@@ -73,21 +73,18 @@
     }
     schedule();
   }
+  // Keep the ribbon moving under mouse and touch. Only actual keyboard
+  // navigation pauses it, so a focused card remains reachable by keyboard.
   function setFocus(){
     const el=document.activeElement;
-    focus=!!(el&&((arc&&arc.contains(el))||(nav&&nav.contains(el))));
+    focus=!!(keyboard&&el&&((arc&&arc.contains(el))||(nav&&nav.contains(el))));
     schedule();
   }
-  function hold(){clearTimeout(touchTimer);held=true;schedule();}
-  function release(){clearTimeout(touchTimer);touchTimer=setTimeout(()=>{held=false;schedule();},1200);}
+  document.addEventListener('pointerdown',()=>{keyboard=false;focus=false;schedule();},{passive:true,capture:true});
+  document.addEventListener('keydown',()=>{keyboard=true;setFocus();},true);
   for(const el of [arc,nav].filter(Boolean)){
-    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule();}});
-    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;schedule();}});
     el.addEventListener('focusin',setFocus);
     el.addEventListener('focusout',()=>setTimeout(setFocus,0));
-    el.addEventListener('touchstart',hold,{passive:true});
-    el.addEventListener('touchend',release,{passive:true});
-    el.addEventListener('touchcancel',release,{passive:true});
   }
   if('IntersectionObserver' in window){
     new IntersectionObserver(entries=>{

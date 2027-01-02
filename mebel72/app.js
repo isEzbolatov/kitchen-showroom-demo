@@ -17,23 +17,11 @@ const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion
 let explicitMotion=null;
 try{
  const choice=new URLSearchParams(location.search).get('motion');
- if(choice==='on'||choice==='off'){
-  explicitMotion=choice;
-  try{localStorage.setItem('mebel72-motion',choice)}catch{}
- }else{
-  const saved=localStorage.getItem('mebel72-motion');
-  if(saved==='on'||saved==='off')explicitMotion=saved;
- }
+ if(choice==='on'||choice==='off')explicitMotion=choice;
 }catch{}
 const motionOn=()=>explicitMotion===null?!reduced.matches:explicitMotion==='on';
-const motionToggle=$('#motion-toggle');
 function syncMotion(){
  document.documentElement.dataset.motion=motionOn()?'on':'off';
- if(motionToggle){
-  motionToggle.hidden=!reduced.matches&&explicitMotion===null;
-  motionToggle.textContent=motionOn()?'Отключить анимации':'Включить анимации';
-  motionToggle.setAttribute('aria-pressed',String(motionOn()));
- }
 }
 syncMotion();
 let tone='Тёплый беж';
@@ -261,12 +249,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueRevea
 function changeMotion(){
  syncMotion();setupReveal();
 }
-if(motionToggle)motionToggle.addEventListener('click',()=>{
- explicitMotion=motionOn()?'off':'on';
- try{localStorage.setItem('mebel72-motion',explicitMotion)}catch{}
- try{const u=new URL(location.href);if(u.searchParams.has('motion')){u.searchParams.delete('motion');history.replaceState(null,'',u)}}catch{}
- changeMotion();
-});
 if(typeof reduced.addEventListener==='function')reduced.addEventListener('change',changeMotion);
 else if(typeof reduced.addListener==='function')reduced.addListener(changeMotion);
 let drawingKey='';
