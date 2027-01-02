@@ -1,9 +1,9 @@
-Illustrative stock montage; NOT a record of Caramel installation or a demonstration of any named hardware brand.
+Illustrative stock montage; NOT a record of Caramel installation or demonstration of named hardware.
 Pexels License: https://www.pexels.com/license/ (commercial website use and edits permitted; attribution not required; do not imply endorsement).
 All files acquired through Pexels video CDN; audio stream was excluded on ingest and final export.
+Version 2 — selected scenes without any visibly female person, hair or face; no unidentified visible person in the workshop opening.
 Sequence (source in/out seconds):
-1. Los Muertos Crew - A Woodworker Working (0.60-2.25) https://www.pexels.com/video/a-woodworker-working-8447762/
-2. kaboompics - Person Installing a Door Hinge (0.50-3.05) https://www.pexels.com/video/person-installing-a-door-hinge-7314250/
-3. Martina Tomsic - Person Assembling Furniture (5.25-7.25) https://www.pexels.com/video/person-assembling-furniture-6136370/
-4. Sergei Starostin - Modern Kitchen Installation with Ladder (2.30-3.65) https://www.pexels.com/video/modern-kitchen-installation-with-ladder-34572332/
-5. Cup of Couple - Person Getting a Glass Inside a Cabinet (9.85-14.20) https://www.pexels.com/video/person-getting-a-glass-inside-a-cabinet-7303639/
+1. kaboompics - Person Installing a Door Hinge (0.25-3.30) https://www.pexels.com/video/person-installing-a-door-hinge-7314250/
+2. Sergei Starostin - Modern Kitchen Installation with Ladder (2.10-3.65) https://www.pexels.com/video/modern-kitchen-installation-with-ladder-34572332/
+3. Cup of Couple - Person Getting a Glass Inside a Cabinet (10.05-14.05) https://www.pexels.com/video/person-getting-a-glass-inside-a-cabinet-7303639/
+4. Curtis Adams - A Large Kitchen with Wood Cabinets and Stainless Steel Appliances (2.20-4.05) https://www.pexels.com/video/a-large-kitchen-with-wood-cabinets-and-stainless-steel-appliances-19228169/

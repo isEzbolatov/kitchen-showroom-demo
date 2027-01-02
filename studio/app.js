@@ -459,6 +459,7 @@
 
         nav.appendChild(prevBtn);
         nav.appendChild(dots);
+        if (DATA.slug === "caramel") nav.appendChild(counter);
         nav.appendChild(nextBtn);
         media.appendChild(nav);
       }
@@ -470,7 +471,7 @@
         zoom.setAttribute("aria-label", "Открыть фотографии крупно");
         zoom.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
         zoom.addEventListener("click", function(){ openLightbox(proj.photos, state.projectPhotoIdx[proj.id] || 0); });
-        media.appendChild(zoom);
+        if (proj.photos.length > 1 && nav) nav.appendChild(zoom); else media.appendChild(zoom);
       }
       var body = document.createElement("div");
       body.className = "project-body";

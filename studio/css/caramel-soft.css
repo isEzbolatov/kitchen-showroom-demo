@@ -195,3 +195,35 @@ html[data-client="caramel"] .sheet-title{overflow-wrap:anywhere}
  html[data-client="caramel"] .caramel-film-stage{height:min(72svh,780px)}
  html[data-client="caramel"] .caramel-film-head{margin-bottom:20px}
 }
+
+
+/* More image, less overlay: gallery controls below the photo. */
+html[data-client="caramel"] .project-card .project-media-slide img{aspect-ratio:4/3;object-fit:cover;object-position:50% 49%}
+html[data-client="caramel"] .project-card:nth-child(-n+2) .project-media-slide img{aspect-ratio:3/2}
+html[data-client="caramel"] .project-media{background:var(--bg-titanium);border-radius:var(--caramel-soft);margin-bottom:0}
+html[data-client="caramel"] .project-media-slide img{border-radius:16px}
+html[data-client="caramel"] .project-media-nav{position:static;inset:auto;min-height:44px;padding:2px 6px 0;gap:4px;display:flex;align-items:center;justify-content:space-between;background:transparent}
+html[data-client="caramel"] .project-media-nav .media-arrow,
+html[data-client="caramel"] .project-media-nav .caramel-zoom{position:relative;inset:auto;display:inline-grid;place-items:center;flex:0 0 42px;width:42px;height:44px;border:0;background:transparent;color:var(--ink-platinum);box-shadow:none;border-radius:50%;padding:0}
+html[data-client="caramel"] .project-media-nav .media-arrow::before,
+html[data-client="caramel"] .project-media-nav .caramel-zoom::before{content:"";position:absolute;inset:8px 7px;background:var(--caramel-surface);border-radius:50%;transition:background .18s ease}
+html[data-client="caramel"] .project-media-nav .media-arrow:hover::before,
+html[data-client="caramel"] .project-media-nav .caramel-zoom:hover::before{background:var(--champagne-tint)}
+html[data-client="caramel"] .project-media-nav :is(.media-arrow,.caramel-zoom) svg{position:relative;width:14px;height:14px;color:var(--ink-platinum)}
+html[data-client="caramel"] .project-media-nav .media-dots{flex:1;justify-content:center;gap:1px;padding:0;background:none;border:0;box-shadow:none}
+html[data-client="caramel"] .project-media-nav .media-dot{width:24px;height:36px}
+html[data-client="caramel"] .project-media-nav .media-dot.is-active{width:24px}
+html[data-client="caramel"] .project-media-nav .media-dot::before{inset:16px 6px auto;height:4px}
+html[data-client="caramel"] .project-media-nav .project-slide-counter{position:static;inset:auto;padding:0 2px;background:none;color:var(--ink-muted);border:0;box-shadow:none;font-size:12px;white-space:nowrap;flex-shrink:0}
+html[data-client="caramel"] .project-body{padding-top:7px}
+@media(max-width:800px){
+ html[data-client="caramel"] .project-card:nth-child(-n+2) .project-media-slide img{aspect-ratio:4/3}
+}
+@media(max-width:520px){
+ html[data-client="caramel"] .project-card .project-media-slide img,html[data-client="caramel"] .project-card:nth-child(-n+2) .project-media-slide img{aspect-ratio:5/4}
+ html[data-client="caramel"] .project-media-slide img{border-radius:15px}
+ html[data-client="caramel"] .project-media-nav{padding-inline:3px;gap:2px}
+ html[data-client="caramel"] .project-media-nav .media-dot{width:22px}
+ html[data-client="caramel"] .project-media-nav .media-dot.is-active{width:22px}
+ html[data-client="caramel"] .hero-backdrop{height:clamp(265px,80vw,400px)}
+}
